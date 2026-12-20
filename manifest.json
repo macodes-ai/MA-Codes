@@ -1,0 +1,14 @@
+{
+  "name": "MA Codes — AI Assistant",
+  "short_name": "MA Codes",
+  "description": "Coding aur har sawal ka jawab, English aur Roman Urdu mein. Created by Muneeb Ur Rehman, Ghazi University.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#0c1a2e",
+  "theme_color": "#0c1a2e",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

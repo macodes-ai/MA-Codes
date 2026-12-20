@@ -4,6 +4,13 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#0c1a2e" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="MA Codes" />
 <link rel="icon" href="data:," />
 <title>MA Codes — AI Assistant</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -64,6 +71,36 @@ header{
   background:transparent;color:#dbe7f4;font-size:13px;font-weight:600;
 }
 .clear-btn:hover{background:#1a3350}
+.install-btn{
+  flex:none;min-height:38px;padding:8px 14px;border-radius:10px;border:none;
+  background:var(--accent);color:#fff;font-size:13px;font-weight:800;
+  display:inline-flex;align-items:center;gap:7px;white-space:nowrap;
+}
+.install-btn:hover{background:var(--accent-ink)}
+.install-btn svg{width:15px;height:15px;flex:none}
+.install-mobile{display:none}
+body.app-installed .install-btn{display:none !important}
+
+/* ---------- Install instructions ---------- */
+.install-overlay{
+  position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+  background:rgba(6,15,28,.62);padding:18px;
+}
+.install-overlay.open{display:flex}
+.install-card{
+  background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;
+  box-shadow:var(--shadow);max-width:420px;width:100%;padding:22px 22px 18px;
+}
+.install-card h2{margin:0 0 6px;font-size:19px;font-weight:800;letter-spacing:-.3px}
+.install-card h2 span{color:var(--accent-ink)}
+.install-card p{margin:0 0 14px;font-size:14px;line-height:1.55;color:var(--muted)}
+.install-card ol{margin:0 0 18px;padding-left:22px;font-size:14.5px;line-height:1.65}
+.install-card ol b{font-weight:800}
+.install-close{
+  width:100%;min-height:44px;border:none;border-radius:12px;background:var(--accent);
+  color:#fff;font-weight:800;font-size:14.5px;
+}
+.install-close:hover{background:var(--accent-ink)}
 
 /* ---------- Layout ---------- */
 .layout{flex:1;display:flex;min-height:0}
@@ -208,6 +245,10 @@ aside{
   .head-text p{font-size:12px;white-space:normal;line-height:1.4}
   .free-badge{display:none}
   .clear-btn{padding:8px 10px;font-size:12.5px}
+  .install-desktop{display:none}
+  .install-mobile{
+    display:inline-flex;min-height:38px;border-radius:999px;padding:7px 14px;font-size:13.5px;
+  }
   .layout{flex-direction:column}
   aside{width:auto;border-right:none;border-bottom:1px solid var(--line);flex:none}
   .side-scroll{display:none;padding:12px 14px}
@@ -242,28 +283,30 @@ aside{
       <h1>MA <span>Codes</span></h1>
       <p>Created by <b>Muneeb Ur Rehman</b> · Ghazi University</p>
     </div>
-    <span class="free-badge">No sign-up · Bilkul free</span>
-    <button class="clear-btn" id="clearBtn" type="button">Chat saaf karein</button>
+    <span class="free-badge">No sign-up · Completely free</span>
+    <button class="install-btn install-desktop" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>Install App</button>
+    <button class="clear-btn" id="clearBtn" type="button">New Chat</button>
   </header>
 
   <div class="layout">
     <aside id="sidebar">
       <div class="mobile-bar">
-        <div class="langs-mini" id="langsMini" role="group" aria-label="Language choose karein"></div>
+        <div class="langs-mini" id="langsMini" role="group" aria-label="Choose a language"></div>
         <button id="topicsToggle" type="button" aria-expanded="false">Topics ▾</button>
+        <button class="install-btn install-mobile" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>Install App</button>
       </div>
       <div class="side-scroll">
-        <p class="side-label">1 · Language choose karein</p>
-        <div class="langs" id="langs" role="group" aria-label="Language choose karein"></div>
-        <p class="side-label" id="topicsLabel">2 · Topic par click karein</p>
-        <label for="topicSearch" style="position:absolute;left:-9999px">Topic dhoondhein</label>
-        <input class="topic-search" id="topicSearch" type="search" placeholder="Topic dhoondhein… masalan sort, loop" autocomplete="off">
+        <p class="side-label">1 · Choose a language</p>
+        <div class="langs" id="langs" role="group" aria-label="Choose a language"></div>
+        <p class="side-label" id="topicsLabel">2 · Click a topic</p>
+        <label for="topicSearch" style="position:absolute;left:-9999px">Search topics</label>
+        <input class="topic-search" id="topicSearch" type="search" placeholder="Search topics… e.g. sort, loop" autocomplete="off">
         <div class="topics" id="topics"></div>
       </div>
       <div class="credit">
         <div class="made">Created by Muneeb Ur Rehman</div>
-        <div>Ghazi University <span class="dot">●</span> Har student, har sawal ke liye</div>
-        <div style="margin-top:6px">Koi sign-up nahi, koi key nahi — coding topics ke jawab instant, aur us se bahar har sawal (parhai, general knowledge, mashwara, aam baat) real AI soch kar deta hai.</div>
+        <div>Ghazi University <span class="dot">●</span> For every student, every question</div>
+        <div style="margin-top:6px">No sign-up, no key needed — coding topics are answered instantly, and every other question (studies, general knowledge, advice, everyday chat) is answered by real AI.</div>
       </div>
     </aside>
 
@@ -275,9 +318,32 @@ aside{
           <textarea id="q" rows="1" placeholder="Ask anything..." autocomplete="off"></textarea>
           <button id="send" type="submit">Send</button>
         </form>
-        <p class="hint"><span id="hintCount">211</span> coding topics ke jawab foran milte hain. Us se bahar har sawal — parhai, general knowledge, mashwara ya aam baat — real AI soch kar jawab dega, usi language mein jis mein sawal poochha gaya ho (English ya Roman Urdu). AI jawab mein kuch second lag sakte hain.</p>
+        <p class="hint"><span id="hintCount">211</span> coding topics are answered instantly. Every other question — studies, general knowledge, advice, or everyday chat — is answered by real AI in the language you ask in (English or Roman Urdu). AI answers may take a few seconds.</p>
       </div>
     </main>
+  </div>
+</div>
+
+<div class="install-overlay" id="installOverlay" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+  <div class="install-card">
+    <h2 id="installTitle">Install <span>MA Codes</span></h2>
+    <div id="installStepsIos" hidden>
+      <p>Add MA Codes to your iPhone Home Screen, just like an app:</p>
+      <ol>
+        <li>Tap the <b>Share</b> button below (the square with an arrow pointing up).</li>
+        <li>Choose <b>Add to Home Screen</b> from the list.</li>
+        <li>Tap <b>Add</b> at the top — the MA Codes icon will appear on your Home Screen.</li>
+      </ol>
+    </div>
+    <div id="installStepsGeneric" hidden>
+      <p>Install MA Codes on your phone or laptop, just like an app:</p>
+      <ol>
+        <li>Open your browser menu (<b>⋮</b>), or look for the install icon in the address bar.</li>
+        <li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li>
+        <li>Tap <b>Install</b> — the MA Codes icon will appear on your home screen or desktop.</li>
+      </ol>
+    </div>
+    <button class="install-close" id="installClose" type="button">Got it</button>
   </div>
 </div>
 
@@ -290,16 +356,16 @@ function E(lang,title,keys,urdu,eng,code,out,tip){
   KB.push({lang:lang,title:title,keys:keys,urdu:urdu,eng:eng,code:code,out:out,tip:tip||""});
 }
 var LANGS = [
-  {id:"cpp",  name:"C++",        sub:"Programming ki bunyaad"},
-  {id:"py",   name:"Python",     sub:"Sab se asaan language"},
-  {id:"java", name:"Java",       sub:"OOP aur Android"},
-  {id:"html", name:"HTML",       sub:"Web page ka dhancha"},
-  {id:"web",  name:"CSS & JS",   sub:"Design + jaan"}
+  {id:"cpp",  name:"C++",        sub:"Foundation of programming"},
+  {id:"py",   name:"Python",     sub:"The easiest language"},
+  {id:"java", name:"Java",       sub:"OOP and Android"},
+  {id:"html", name:"HTML",       sub:"Structure of a web page"},
+  {id:"web",  name:"CSS & JS",   sub:"Design + interactivity"}
 ];
 function langName(id){ for(var i=0;i<LANGS.length;i++) if(LANGS[i].id===id) return LANGS[i].name; return id; }
 
 /* ---------------- C++ ---------------- */
-E("cpp","C++ Program ki Structure","structure program start main include iostream basic pehla program hello world",
+E("cpp","C++ Program Structure","structure program start main include iostream basic pehla program hello world",
 "Har C++ program ki ek fix shakal hoti hai. #include <iostream> se hum computer ko batate hain ke humein screen par likhna aur keyboard se lena hai. Asal kaam int main() ke andar hota hai — program yahin se shuru hota hai. cout screen par likhta hai aur return 0 ka matlab hai program sahi khatam ho gaya.",
 "Every C++ program starts from main(). #include <iostream> gives us cout and cin.",
 `#include <iostream>
@@ -312,7 +378,7 @@ int main() {
 "Assalam-o-Alaikum, MA Codes!",
 "Har line ke end par semicolon ; lagana mat bhoolna — beginners ki sab se aam ghalti yahi hai.");
 
-E("cpp","Variables aur Data Types","variable data type int float double char bool string declare",
+E("cpp","Variables and Data Types","variable data type int float double char bool string declare",
 "Variable ek dabba hai jis mein hum value rakhte hain, jaise umar ya marks. Har dabbe ki type hoti hai: int poore number ke liye (25), float/double decimal ke liye (3.5), char ek harf ke liye ('A'), bool true/false ke liye, aur string alfaz ke liye. Pehle type likhte hain, phir naam, phir value.",
 "A variable stores a value. int = whole number, double = decimal, char = one letter, string = text.",
 `#include <iostream>
@@ -347,7 +413,7 @@ int main() {
 "Ek number likhein: 7\nAap ne likha: 7\nIs ka double: 14",
 "cin se pehle hamesha cout se batao ke user ko kya likhna hai, warna screen khaali lagegi.");
 
-E("cpp","if / else (Faisla Karna)","if else condition shart decision greater less check",
+E("cpp","if / else (Making Decisions)","if else condition shart decision greater less check",
 "if ka matlab hai: agar shart sahi hai to ye karo, warna (else) wo karo. Shart mein hum == (barabar), != (barabar nahi), >, <, >=, <= use karte hain. Do shartein jodni hon to && (dono sahi) ya || (ek sahi) lagate hain. Yehi program ko faisla karna sikhata hai.",
 "if checks a condition. If true, one block runs; else the other block runs.",
 `#include <iostream>
@@ -432,7 +498,7 @@ int main() {
 "Total marks: 380",
 "5 size ke array ke index 0 se 4 tak hote hain. marks[5] likhna ghalti hai — wahan kuch nahi hota.");
 
-E("cpp","Strings (Alfaz)","string text name length jodna concatenate",
+E("cpp","Strings","string text name length jodna concatenate",
 "String alfaz ko rakhne ke liye hoti hai, jaise naam ya sheher. Do strings ko + se jod sakte hain aur .length() se pata chalta hai ke kitne harf hain. User se poora naam (space ke saath) lena ho to cin ki jagah getline use karte hain.",
 "A string stores text. Use + to join and .length() to count characters.",
 `#include <iostream>
@@ -449,7 +515,7 @@ int main() {
 "Muneeb Ur Rehman\nHarf: 16",
 "cin space par ruk jata hai, is liye poore naam ke liye getline(cin, name) use karo.");
 
-E("cpp","Class aur Object (OOP)","class object oop encapsulation constructor",
+E("cpp","Class and Object (OOP)","class object oop encapsulation constructor",
 "OOP mein hum asal zindagi ki cheezon ko code mein banate hain. Class ek naqsha (blueprint) hai — jaise Student ka naqsha: naam, roll number, marks. Object us naqshe se bani asal cheez hai — jaise ek khaas student Ali. Ek class se jitne chaho object bana lo.",
 "A class is a blueprint; an object is a real thing made from that blueprint.",
 `#include <iostream>
@@ -474,7 +540,7 @@ int main() {
 "Ali ke marks: 88",
 "Class ke andar ki cheezon ko public likhna padta hai warna bahir se use nahi hongi.");
 
-E("cpp","Pointers (Asaan Lafzon Mein)","pointer address star reference memory",
+E("cpp","Pointers (In Simple Words)","pointer address star reference memory",
 "Pointer ek aisa variable hai jo value ki jagah us ka address (ghar ka pata) rakhta hai. & se kisi variable ka address milta hai aur * se us address par rakhi value. Ye C++ ki sab se taqatwar — aur shuru mein sab se mushkil — cheez hai, lekin pata wali misaal yaad rakho to asaan ho jati hai.",
 "A pointer stores the address of a variable. & gives the address, * gives the value there.",
 `#include <iostream>
@@ -548,7 +614,7 @@ int main() {
 "n % i ka matlab hai n ko i se taqseem karne par baqi kitna bacha. Baqi 0 matlab poora taqseem ho gaya.");
 
 /* ---------------- Python ---------------- */
-E("py","Python Shuru Karna (print)","print start pehla program hello world basic",
+E("py","Getting Started with Python (print)","print start pehla program hello world basic",
 "Python sab se asaan language hai kyunke is mein fazool cheezein nahi likhni padtin. Screen par kuch dikhane ke liye bas print() likho. Na semicolon, na curly bracket — bas seedhi baat. Isi liye duniya bhar mein beginners Python se shuru karte hain.",
 "print() shows output on screen. Python needs no semicolons or brackets to start.",
 `print("Assalam-o-Alaikum, MA Codes!")
@@ -568,7 +634,7 @@ print("Marks:", marks)`,
 "Ali ki umar 20 hai\nMarks: 85.5",
 "print mein commas lagane se cheezein space ke saath jud jati hain — ye sab se asaan tareeqa hai.");
 
-E("py","User se Input Lena","input user lena int convert naam poochna",
+E("py","Taking User Input","input user lena int convert naam poochna",
 "input() user se keyboard par kuch likhwata hai. Ek khaas baat: input hamesha alfaz (string) ki shakal mein aata hai, chahe user number hi kyun na likhe. Number chahiye to int(input()) likho taake us par hisaab ho sake.",
 "input() reads from the user as text. Wrap with int() to get a number.",
 `name = input("Aap ka naam: ")
@@ -578,7 +644,7 @@ print("Agly saal umar:", age + 1)`,
 "Aap ka naam: Ali\nAap ki umar: 20\nSalaam Ali\nAgly saal umar: 21",
 "Agar int() bhool jao to age + 1 par error aayega, kyunke alfaz mein number nahi judta.");
 
-E("py","if / else (Faisla Karna)","if else elif condition shart check pass fail",
+E("py","if / else (Making Decisions)","if else elif condition shart check pass fail",
 "Python mein if ke baad shart aur colon (:) lagta hai, aur andar wali lines ko thoda aage (indent) likhte hain — yehi Python ka style hai. Zyada shartein hon to elif use karte hain. Barabar check karne ke liye == aur barabar nahi ke liye != hai.",
 "if / elif / else make decisions. Indentation shows which lines belong inside.",
 `marks = 72
@@ -644,7 +710,7 @@ print(student["city"])`,
 "Ali\nDera Ghazi Khan",
 "Value nikalne ke liye key ka naam square brackets mein likho: student[\"name\"].");
 
-E("py","Strings (Alfaz ke Saath Khel)","string text upper lower length jodna split",
+E("py","Working with Strings","string text upper lower length jodna split",
 "String alfaz ko kehte hain. Python mein in ke saath bohat kuch kar sakte hain: upper() se bare harf, lower() se chhote, len() se ginna, aur + se jodna. Naam ko khoobsurat banana ho ya message banana ho, yehi kaam aata hai.",
 "Strings have built-in tools: upper(), lower(), len(), and + to join.",
 `name = "muneeb"
@@ -654,7 +720,7 @@ print("Salaam " + name + "!")`,
 "MUNEEB\n6\nSalaam muneeb!",
 "name[0] se pehla harf milta hai. Alfaz bhi list ki tarah ginne ja sakte hain.");
 
-E("py","Class aur Object (OOP)","class object oop self init constructor",
+E("py","Class and Object (OOP)","class object oop self init constructor",
 "Class ek naqsha hai aur object us se bani asal cheez. Python mein __init__ woh khaas function hai jo object bante hi chalta hai aur us ki maloomat set karta hai. self ka matlab hai yehi wala object. OOP seekh lo to bare program banana asaan ho jata hai.",
 "A class is a blueprint; __init__ sets up each new object. self means this object.",
 `class Student:
@@ -670,7 +736,7 @@ s1.show()`,
 "Ali ke marks: 88",
 "Har function ke pehle parameter mein self likhna Python ka qanoon hai — bhoolna mat.");
 
-E("py","Program: Table aur Factorial","factorial table program exam multiply",
+E("py","Program: Table and Factorial","factorial table program exam multiply",
 "Factorial matlab number ko us se chhote tamam numbers se zarb dena: 5! = 120. Python mein ye sirf teen lines ka kaam hai. Table bhi isi tarah loop se banti hai. Dono exam ke sab se aam program hain, inhein haath se likh kar practice karo.",
 "Factorial multiplies numbers down to 1. A short loop does it.",
 `n = 5
@@ -681,7 +747,7 @@ print(n, "ka factorial =", fact)`,
 "5 ka factorial = 120",
 "range(1, n + 1) mein +1 is liye hai kyunke range akhri number ko shamil nahi karta.");
 
-E("py","File Parhna aur Likhna","file open read write text save",
+E("py","Reading and Writing Files","file open read write text save",
 "Program band hone par data khatam ho jata hai, is liye file mein save karte hain. open() se file khulti hai: \"w\" matlab likhna, \"r\" matlab parhna. with wala tareeqa best hai kyunke file khud band ho jati hai.",
 "open() with 'w' writes a file, 'r' reads it. The with block closes it safely.",
 `with open("notes.txt", "w") as f:
@@ -693,7 +759,7 @@ with open("notes.txt", "r") as f:
 "\"w\" purani file ko mita kar nayi likhta hai. End par jodna ho to \"a\" (append) use karo.");
 
 /* ---------------- Java ---------------- */
-E("java","Java Program ki Structure","structure class main public static void basic pehla program",
+E("java","Java Program Structure","structure class main public static void basic pehla program",
 "Java mein har cheez class ke andar hoti hai. Program public static void main se shuru hota hai — ye line har Java program mein hoti hai, isay yaad kar lo. Screen par likhne ke liye System.out.println use hota hai. File ka naam aur class ka naam ek jaisa hona chahiye.",
 "Java code lives in a class. Execution starts at public static void main.",
 `public class Main {
@@ -704,7 +770,7 @@ E("java","Java Program ki Structure","structure class main public static void ba
 "Assalam-o-Alaikum, MA Codes!",
 "println nayi line bhi deta hai, print nahi deta. Chhota sa farq, lekin output badal deta hai.");
 
-E("java","Variables aur Data Types","variable int double char boolean string type declare",
+E("java","Variables and Data Types","variable int double char boolean string type declare",
 "Java mein variable banate waqt type lazmi batani padti hai: int poora number, double decimal, char ek harf, boolean true/false, aur String alfaz (S bara). Java type ke mamle mein sakht hai — ghalat type doge to program chalega hi nahi, jo asal mein achi baat hai kyunke ghalti pehle pakri jati hai.",
 "Java requires a type for every variable: int, double, char, boolean, String.",
 `public class Main {
@@ -719,7 +785,7 @@ E("java","Variables aur Data Types","variable int double char boolean string typ
 "Ali ki umar 20\nMarks: 85.5",
 "String mein S hamesha bara hota hai, baqi types chhote harf se shuru hote hain.");
 
-E("java","User se Input (Scanner)","scanner input user lena nextint import",
+E("java","User Input (Scanner)","scanner input user lena nextint import",
 "Java mein user se input lene ke liye Scanner use hota hai. Pehle import java.util.Scanner likho, phir Scanner banao, phir nextInt() se number aur nextLine() se poori line lo. Ye teen steps har input wale program mein honge.",
 "Scanner reads user input: nextInt() for numbers, nextLine() for text.",
 `import java.util.Scanner;
@@ -735,7 +801,7 @@ public class Main {
 "Umar likhein: 20\nAgly saal: 21",
 "import wali line sab se upar hoti hai, class se bhi pehle.");
 
-E("java","if / else (Faisla Karna)","if else condition shart pass fail grade",
+E("java","if / else (Making Decisions)","if else condition shart pass fail grade",
 "Java ka if bilkul C++ jaisa hai: shart brackets mein, kaam curly brackets mein. Muqable ke liye ==, !=, >, < use hote hain. Ek khaas baat: do Strings ko barabar check karna ho to == nahi, .equals() use karte hain — ye Java ka mashhoor interview sawal hai.",
 "if/else works like C++. Compare Strings with .equals(), not ==.",
 `public class Main {
@@ -751,7 +817,7 @@ E("java","if / else (Faisla Karna)","if else condition shart pass fail grade",
 "Pass! Mubarak ho",
 "Numbers ke liye ==, alfaz (String) ke liye .equals() — ye farq hamesha yaad rakho.");
 
-E("java","Loops (for aur while)","for while loop repeat table ginna",
+E("java","Loops (for and while)","for while loop repeat table ginna",
 "Java mein for loop tab use karte hain jab dafa ki tadaad pata ho, aur while tab jab shart par rukna ho. Dono ka style C++ jaisa hi hai. Table likhna, ginna, array par ghumna — sab loops ka kaam hai.",
 "for loops run a known number of times; while loops run until a condition fails.",
 `public class Main {
@@ -795,7 +861,7 @@ E("java","Arrays","array list numbers index length marks",
 "Total: 380",
 "marks.length mein brackets nahi lagte, lekin String ki length() mein lagte hain — confuse mat hona.");
 
-E("java","Class aur Object (OOP)","class object oop constructor new student",
+E("java","Class and Object (OOP)","class object oop constructor new student",
 "Java poori ki poori OOP par bani hai. Class naqsha hai, object us se bani asal cheez, aur new lafz object banata hai. Constructor woh khaas method hai jo object bante hi chalta hai aur us ka naam class jaisa hi hota hai. Android apps bhi isi OOP se banti hain.",
 "A class is a blueprint; new creates an object; the constructor sets it up.",
 `class Student {
@@ -821,7 +887,7 @@ public class Main {
 "Ali ke marks: 88",
 "Constructor ka koi return type nahi hota, void bhi nahi — naam hi class wala hota hai.");
 
-E("java","Inheritance (Virasat)","inheritance extends parent child virasat oop",
+E("java","Inheritance","inheritance extends parent child virasat oop",
 "Inheritance ka matlab hai ek class doosri class ki cheezein virasat mein le le. Jaise Student, Person ki tamam cheezein (naam, umar) le kar apni cheez (marks) jod de. extends lafz se ye rishta banta hai. Is se code dobara likhna nahi padta.",
 "Inheritance lets a child class reuse a parent class with extends.",
 `class Person {
@@ -845,7 +911,7 @@ public class Main {
 "Mera naam Ali hai\nMarks: 88",
 "Student ne intro() khud nahi likha, Person se virasat mein mila — yahi inheritance ki taqat hai.");
 
-E("java","Strings ke Kaam","string length upper equals jodna text",
+E("java","Working with Strings","string length upper equals jodna text",
 "Java mein String ke bohat se tayyar method hain: length() ginna, toUpperCase() bare harf, equals() muqabla, aur + se jodna. String badli nahi ja sakti — har tabdeeli nayi string banati hai, is liye jawab hamesha kisi variable mein rakho ya seedha print karo.",
 "String methods: length(), toUpperCase(), equals(). Join with +.",
 `public class Main {
@@ -860,7 +926,7 @@ E("java","Strings ke Kaam","string length upper equals jodna text",
 "String ka muqabla hamesha equals() se karo, == se nahi — ye ghalti program chala to degi lekin jawab ghalat degi.");
 
 /* ---------------- HTML ---------------- */
-E("html","HTML Page ki Structure","structure page doctype head body title basic pehla page",
+E("html","HTML Page Structure","structure page doctype head body title basic pehla page",
 "HTML web page ka dhancha (skeleton) hai — jaise ghar ki deewarein. Har page <!DOCTYPE html> se shuru hota hai. head mein woh cheezein hoti hain jo dikhti nahi (title waghera) aur body mein woh sab jo screen par nazar aata hai. Tag hamesha jode mein aate hain: khulna <p> aur band hona </p>.",
 "HTML is the skeleton of a web page. head holds hidden info, body holds visible content.",
 `<!DOCTYPE html>
@@ -876,7 +942,7 @@ E("html","HTML Page ki Structure","structure page doctype head body title basic 
 "Browser mein bara heading aur us ke neeche ek paragraph nazar aayega. Title tab par dikhega.",
 "File ko .html naam se save karo aur browser mein kholo — koi software nahi chahiye.");
 
-E("html","Headings aur Paragraph","heading h1 h2 paragraph p text likhna",
+E("html","Headings and Paragraphs","heading h1 h2 paragraph p text likhna",
 "Heading ke 6 size hain: h1 sab se bara, h6 sab se chhota. Ek page par h1 aam tor par ek hi hota hai — page ka asal title. Paragraph ke liye p tag hai. Line todni ho to <br> aur ek lakeer kheench ni ho to <hr> use karte hain.",
 "h1 is the biggest heading, h6 the smallest. p makes a paragraph.",
 `<h1>MA Codes</h1>
@@ -887,7 +953,7 @@ Aur ye nayi line hai.</p>`,
 "Bara title, us se chhota sub-title, aur do paragraph nazar aayenge.",
 "Heading size ke liye nahi, matlab ke liye chuno — bara dikhana CSS ka kaam hai.");
 
-E("html","Links aur Images","link a href image img photo click",
+E("html","Links and Images","link a href image img photo click",
 "Link banane ke liye a tag hai aur href mein woh pata jahan jana hai. Image ke liye img tag hai: src mein photo ka pata aur alt mein woh text jo photo na khule to dikhe. img band nahi hota, ye akela tag hai. Nayi tab mein link kholna ho to target=\"_blank\" jod do.",
 "a with href makes a link. img with src shows a picture; alt is its backup text.",
 `<a href="https://www.google.com">Google kholein</a>
@@ -896,7 +962,7 @@ E("html","Links aur Images","link a href image img photo click",
 "Ek neela link bane ga jis par click karne se Google khulega, aur neeche photo nazar aayegi.",
 "alt likhna achi aadat hai — photo na khule to bhi pata chal jata hai wahan kya tha.");
 
-E("html","Lists (Fehrist)","list ul ol li bullet number menu",
+E("html","Lists","list ul ol li bullet number menu",
 "List do tarah ki hoti hai: ul mein gol nishan (bullets) aate hain aur ol mein number. Har cheez li tag mein likhte hain. Menu, subjects ki fehrist, steps — ye sab list se bante hain. List ke andar list bhi ban sakti hai.",
 "ul makes a bulleted list, ol a numbered list. Each item goes in li.",
 `<h3>Mere Subjects</h3>
@@ -913,7 +979,7 @@ E("html","Lists (Fehrist)","list ul ol li bullet number menu",
 "Pehli list mein bullets ke saath subjects, doosri mein 1, 2 number ke saath steps nazar aayenge.",
 "Tarteeeb matter kare to ol, na kare to ul — bas yehi usool hai.");
 
-E("html","Table Banana","table tr td th row column marks result",
+E("html","Creating Tables","table tr td th row column marks result",
 "Table qataron (rows) aur khanon (columns) se banti hai. table tag poori table hai, tr ek qatar, th heading wala khana, aur td aam khana. Result sheet, time table, price list — sab table se banta hai. border=\"1\" se lakeerein nazar aati hain.",
 "A table uses tr for rows, th for header cells, and td for data cells.",
 `<table border="1">
@@ -933,7 +999,7 @@ E("html","Table Banana","table tr td th row column marks result",
 "Do khanon wali table bane gi: pehli qatar mein Naam/Marks heading, neeche dono students ke marks.",
 "Har qatar mein khanon ki tadaad barabar rakho warna table terhi ho jayegi.");
 
-E("html","Form (User se Maloomat)","form input button text email password submit",
+E("html","Forms (Collecting User Information)","form input button text email password submit",
 "Form woh jagah hai jahan user kuch likhta hai — login, sign-up, search sab form hain. input ka type badalne se shakal badal jati hai: text aam likhai, email, password (chhupa hua), number, date. label batata hai ke kis khane mein kya likhna hai aur button form bhejta hai.",
 "Forms collect user data. input type changes the field: text, email, password, number.",
 `<form>
@@ -951,7 +1017,7 @@ E("html","Form (User se Maloomat)","form input button text email password submit
 "Naam, email aur password ke khane aur ek Bhejein button nazar aayega. Password likhne par gol nishan banein ge.",
 "placeholder khane ke andar halki si misaal dikhata hai — user ko samajh aa jata hai kya likhna hai.");
 
-E("html","div, span, class aur id","div span class id group section dabba",
+E("html","div, span, class and id","div span class id group section dabba",
 "div ek bara dabba hai jis mein cheezein group karte hain — jaise poora ek section. span chhota dabba hai jo line ke andar ek hisse ko pakadta hai. class se ek naam bohat si cheezon ko de sakte hain (CSS se rang dene ke liye) aur id sirf ek khaas cheez ka naam hota hai.",
 "div groups big sections, span wraps small parts. class names many, id names one.",
 `<div class="card">
@@ -966,7 +1032,7 @@ E("html","div, span, class aur id","div span class id group section dabba",
 "Do card banein ge. Dono par ek hi class hai, is liye CSS se dono ka design ek saath badlega.",
 "class bohaton ke liye, id sirf ek ke liye — ye farq CSS seekhne ki bunyaad hai.");
 
-E("html","Semantic Tags (Matlab Wale Tag)","semantic header footer nav main section article",
+E("html","Semantic Tags (Meaningful Tags)","semantic header footer nav main section article",
 "Semantic tags woh hain jin ke naam se hi pata chale andar kya hai: header upar wala hissa, nav menu, main asal content, section ek hissa, footer neeche wala hissa. Ye div jaisay hi hain lekin Google aur screen reader ko page samajhne mein madad dete hain — professional websites yahi use karti hain.",
 "Semantic tags describe their content: header, nav, main, section, footer.",
 `<header>
@@ -988,7 +1054,7 @@ E("html","Semantic Tags (Matlab Wale Tag)","semantic header footer nav main sect
 "Page ke hisse saaf nazar aayenge: upar title, menu, beech mein content, neeche footer.",
 "Har jagah div lagane ki jagah matlab wala tag lagao — code parhne wale ko khud samajh aa jayega.");
 
-E("html","Audio aur Video Lagana","audio video media song play controls",
+E("html","Adding Audio and Video","audio video media song play controls",
 "Page par gana ya video lagana bohat asaan hai: audio ya video tag mein src do aur controls likh do, play/pause ke button khud aa jayenge. Video ki width bhi set kar sakte hain. Yehi tag YouTube jaisi sites ki bunyaad hai.",
 "audio and video tags play media. controls adds play/pause buttons.",
 `<audio controls>
@@ -1002,7 +1068,7 @@ E("html","Audio aur Video Lagana","audio video media song play controls",
 "controls na likho to player dikhega hi nahi — ye chhoti si cheez aksar bhool jati hai.");
 
 /* ---------------- CSS & JavaScript ---------------- */
-E("web","CSS Shuru Karna (Rang aur Design)","css style color background font design rang",
+E("web","Getting Started with CSS (Colors and Design)","css style color background font design rang",
 "CSS page ko khoobsurat banati hai: rang, size, jagah, sab CSS se hota hai. Tareeqa ye hai: pehle batao kis cheez ko (selector), phir curly brackets mein batao kya karna hai. h1 { color: red; } ka matlab hai tamam h1 ka rang laal kar do. CSS ko style tag mein ya alag .css file mein likhte hain.",
 "CSS styles the page. Pick a selector, then write property: value inside { }.",
 `<style>
@@ -1022,7 +1088,7 @@ E("web","CSS Shuru Karna (Rang aur Design)","css style color background font des
 "Page ka background halka neela, heading hara aur beech mein, paragraph bara aur saaf nazar aayega.",
 "Har line ke end par semicolon ; lagao. Ek bhi reh gaya to agli line kaam nahi karegi.");
 
-E("web","CSS Selectors (Kis ko Design Dein)","selector class id dot hash choose element",
+E("web","CSS Selectors (Choosing What to Style)","selector class id dot hash choose element",
 "Selector batata hai design kis par lagega. Tag ka naam likho to tamam woh tag badal jayenge. Class ke liye naam se pehle dot (.) aur id ke liye hash (#) lagta hai. Yehi teen selector 90% kaam kar dete hain.",
 "Tag name selects all, .class selects a group, #id selects one element.",
 `<style>
@@ -1063,7 +1129,7 @@ E("web","Box Model (Margin, Padding, Border)","box model margin padding border s
 "Ek safed card bane ga jis ke kinare gol aur hare honge, andar saans lene ki jagah hogi.",
 "Padding andar, margin bahir — bas ye ek line yaad kar lo, aadhi CSS samajh aa jayegi.");
 
-E("web","Flexbox (Cheezein Ek Line Mein)","flexbox flex row center align layout menu",
+E("web","Flexbox (Items in a Row)","flexbox flex row center align layout menu",
 "Flexbox cheezon ko ek line mein saaf suthra rakhne ka tareeqa hai — menu, cards, button sab is se bante hain. Parent par display: flex lagao, phir justify-content se left/right/center aur align-items se upar/neeche set karo. Gap se darmiyan faasla aa jata hai.",
 "display: flex lines items up. justify-content and align-items position them.",
 `<style>
@@ -1090,7 +1156,7 @@ E("web","Flexbox (Cheezein Ek Line Mein)","flexbox flex row center align layout 
 "Gehre rang ki patti par chaar link beech mein barabar faasle se nazar aayenge — bilkul website ke menu jaisa.",
 "justify-content: space-between lagao to cheezein dono kinaron par phail jati hain — header ke liye best hai.");
 
-E("web","CSS Grid (Cards ki Qatarein)","grid columns cards layout gallery",
+E("web","CSS Grid (Rows of Cards)","grid columns cards layout gallery",
 "Grid cheezon ko qataron aur khanon mein rakhta hai — jaise products ya topics ke cards. display: grid ke baad grid-template-columns batata hai ke ek qatar mein kitne khane hon. repeat(3, 1fr) ka matlab hai teen barabar khane.",
 "Grid arranges items in rows and columns. repeat(3, 1fr) makes three equal columns.",
 `<style>
@@ -1119,7 +1185,7 @@ E("web","CSS Grid (Cards ki Qatarein)","grid columns cards layout gallery",
 "Chhe cards teen teen ki do qataron mein saaf nazar aayenge.",
 "Ek line ke liye Flexbox, qatar-khanon ke liye Grid — yehi professional usool hai.");
 
-E("web","Responsive Design (Mobile par Sahi)","responsive media query mobile screen chhoti",
+E("web","Responsive Design (Works on Mobile)","responsive media query mobile screen chhoti",
 "Aaj kal zyada log mobile par website dekhte hain, is liye design ko har screen par sahi hona chahiye. @media query kehti hai: agar screen chhoti hai to ye wala design lagao. Misal ke tor par computer par 3 cards ek qatar mein, mobile par 1 card — bas media query se ho jata hai.",
 "Media queries change the design for small screens, like phones.",
 `<style>
@@ -1138,7 +1204,7 @@ E("web","Responsive Design (Mobile par Sahi)","responsive media query mobile scr
 "Computer par teen cards saath saath, mobile par wohi cards ek ke neeche ek nazar aayenge.",
 "600px mobile ki aam hadd hai. Pehle mobile ka design socho, phir bara — aaj kal yahi tareeqa chalta hai.");
 
-E("web","JavaScript Shuru Karna","javascript js script console log alert start shuru beginner pehla",
+E("web","Getting Started with JavaScript","javascript js script console log alert start shuru beginner pehla",
 "JavaScript page mein jaan dalti hai — button dabane par kuch hona, hisaab karna, cheezein badalna, sab JS hai. Ye script tag ke andar likhi jati hai. console.log se jawab browser ke console mein dikhta hai aur alert se chhota sa popup aata hai. Seekhne ke liye console.log best dost hai.",
 "JavaScript makes pages interactive. It lives in a script tag; console.log prints answers.",
 `<script>
@@ -1178,7 +1244,7 @@ E("web","JS Functions","function return arrow kaam parameter",
 "8\n15",
 "return na likho to function jawab wapas nahi deta — undefined aa jata hai. Ye aam ghalti hai.");
 
-E("web","JS DOM (Page ko Badalna)","dom document getelementbyid innerhtml textcontent badalna text badlein change heading",
+E("web","JS DOM (Changing the Page)","dom document getelementbyid innerhtml textcontent badalna text badlein change heading",
 "DOM woh tareeqa hai jis se JavaScript page ki cheezon ko pakad kar badalti hai. document.getElementById se cheez pakdo, phir textContent se us ka text badal do ya style se rang. Button dabane par heading badalna is ki sab se pehli misaal hai — yahin se asal website banna shuru hoti hai.",
 "The DOM lets JavaScript grab page elements and change their text or style.",
 `<h1 id="title">Purana Title</h1>
@@ -1194,7 +1260,7 @@ E("web","JS DOM (Page ko Badalna)","dom document getelementbyid innerhtml textco
 "Button dabate hi heading ka text aur rang badal jayega — baghair page refresh kiye.",
 "id bilkul waisa hi likho jaisa HTML mein hai, ek harf ka farq bhi cheez nahi milne dega.");
 
-E("web","JS Events (Click par Kuch Hona)","event click addeventlistener button dabana",
+E("web","JS Events (When Something Is Clicked)","event click addeventlistener button dabana",
 "Event matlab user ka koi kaam: click karna, likhna, mouse le jana. addEventListener se hum kehte hain: jab ye ho, to ye wala function chalao. Counter, calculator, menu kholna-band karna — sab events se banta hai. Ye JavaScript ka dil hai.",
 "Events react to user actions. addEventListener runs a function on click.",
 `<button id="btn">Click karein</button>
@@ -1212,7 +1278,7 @@ E("web","JS Events (Click par Kuch Hona)","event click addeventlistener button d
 "Har click par number ek barh jayega: Clicks: 1, phir 2, phir 3…",
 "onclick HTML mein likhne ki jagah addEventListener JS mein likhna professional tareeqa hai.");
 
-E("web","JS Arrays aur Methods","array list push map filter length items",
+E("web","JS Arrays and Methods","array list push map filter length items",
 "JavaScript ki array list jaisi hai: [ ] mein cheezein. push() se nayi cheez judti hai, length se gin sakte hain. map() har cheez ko badal kar nayi list deta hai aur filter() shart par khari utarne wali cheezein chhant deta hai — ye dono modern JavaScript ki jaan hain.",
 "Arrays hold lists. push adds, map transforms, filter selects.",
 `<script>
@@ -1228,7 +1294,7 @@ E("web","JS Arrays aur Methods","array list push map filter length items",
 
 
 /* ---------------- C++ mazeed topics ---------------- */
-E("cpp","Operators (Hisaab aur Muqabla)","operators arithmetic relational logical increment decrement modulus remainder plus minus multiply divide comparison",
+E("cpp","Operators (Arithmetic and Comparison)","operators arithmetic relational logical increment decrement modulus remainder plus minus multiply divide comparison",
 "Operator woh nishan hai jo values par kaam karta hai. Hisaab ke liye + - * / aur % (remainder), muqable ke liye == != > < >= <=, aur shartein jodne ke liye && (dono sahi), || (ek sahi), ! (ulta). i++ ka matlab i mein 1 izafa, i-- ka matlab 1 kami. Integer division mein 7/2 jawab 3 deta hai, decimal chahiye to double use karo.",
 "Operators do arithmetic (+ - * / %), comparison (== > <) and logic (&& || !).",
 `#include <iostream>
@@ -1246,7 +1312,7 @@ int main() {
 "Jama: 9\nTaqseem: 3\nRemainder: 1\na bara hai? 1\na++ ke baad: 8",
 "Muqable ka jawab true ho to 1 aur false ho to 0 print hota hai.");
 
-E("cpp","Comments, const aur Type Casting","comments const constant type casting convert double int static cast note",
+E("cpp","Comments, const and Type Casting","comments const constant type casting convert double int static cast note",
 "Comment woh note hai jo compiler ignore karta hai: ek line ke liye // aur zyada lines ke liye /* */. const wali value badli nahi ja sakti, jaise pi. Type casting mein ek type ko doosri mein badalte hain — int ko double banane se decimal wala jawab milta hai.",
 "Comments are ignored notes. const fixes a value. Casting converts one type to another.",
 `#include <iostream>
@@ -1262,7 +1328,7 @@ int main() {
 "PI: 3.14159\n7 / 2 = 3.5",
 "7/2 integer mein 3 aata hai. Ek number ko double bana do to 3.5 milega.");
 
-E("cpp","else-if Ladder aur Nested if","else if ladder nested grade marks multiple conditions andar if",
+E("cpp","else-if Ladder and Nested if","else if ladder nested grade marks multiple conditions andar if",
 "Jab shartein zyada hon to else-if ki seedhi (ladder) banti hai: pehli shart fail ho to doosri, phir teesri check hoti hai. Nested if ka matlab hai if ke andar ek aur if. Grade wala program is ki sab se aam misaal hai.",
 "An else-if ladder checks conditions one by one. Nested if means if inside if.",
 `#include <iostream>
@@ -1278,7 +1344,7 @@ int main() {
 "Grade B",
 "Shartein upar se neeche check hoti hain, is liye sab se bari shart pehle rakho.");
 
-E("cpp","Ternary Operator (Chhota if-else)","ternary operator question mark colon short if else conditional",
+E("cpp","Ternary Operator (Short if-else)","ternary operator question mark colon short if else conditional",
 "Ternary operator if-else ka chhota roop hai: shart ? sahi wala jawab : ghalat wala jawab. Ek line mein faisla ho jata hai. Chhote faislon ke liye best hai, lekin lambi shart mein aam if-else zyada saaf lagta hai.",
 "The ternary operator is a one-line if-else: condition ? value1 : value2.",
 `#include <iostream>
@@ -1310,7 +1376,7 @@ int main() {
 "1 2 3 4 5",
 "while pehle check karta hai, do-while pehle chalata hai — yehi bunyaadi farq hai.");
 
-E("cpp","break aur continue","break continue loop rokna skip rukna bahir nikalna",
+E("cpp","break and continue","break continue loop rokna skip rukna bahir nikalna",
 "break loop ko foran khatam kar deta hai, jaise number milte hi ruk jana. continue sirf is dafa ka kaam chhod kar agli dafa par chala jata hai, jaise ek number skip karna. Dono loop par control dete hain.",
 "break stops the loop completely. continue skips only the current round.",
 `#include <iostream>
@@ -1326,7 +1392,7 @@ int main() {
 "1 2 4 5 6",
 "continue ke baad wali lines us dafa nahi chaltin, lekin loop chalta rehta hai.");
 
-E("cpp","Nested Loops aur Star Pattern","nested loop pattern star triangle pyramid sitare design rows columns",
+E("cpp","Nested Loops and Star Patterns","nested loop pattern star triangle pyramid sitare design rows columns",
 "Loop ke andar loop ko nested loop kehte hain. Bahir wala loop qatarein (rows) banata hai aur andar wala har qatar mein sitare. Star pattern, table ki table, aur matrix — sab nested loop se banta hai. Exam mein pattern wala sawal taqreeban har dafa aata hai.",
 "A loop inside a loop makes patterns: the outer loop makes rows, the inner makes stars.",
 `#include <iostream>
@@ -1361,7 +1427,7 @@ int main() {
 "70 80 90 \n60 75 85",
 "marks[1][2] doosri qatar ka teesra khana hai — index hamesha 0 se shuru hota hai.");
 
-E("cpp","Program: Array mein Largest, Sum aur Average","array largest maximum smallest sum average total program bara number",
+E("cpp","Program: Largest, Sum and Average in an Array","array largest maximum smallest sum average total program bara number",
 "Array ka sab se bara number dhoondhne ke liye pehle number ko bara maan lo, phir har number se muqabla karo — jo bara mile use yaad kar lo. Sum ke liye sab jodte jao aur average ke liye sum ko tadaad se taqseem kar do. Ye teenon kaam ek hi loop mein ho jate hain.",
 "Track the biggest value while looping; sum all values, then divide for average.",
 `#include <iostream>
@@ -1403,7 +1469,7 @@ int main() {
 "10 20 30 40 50",
 "Do values badalne (swap) ke liye teesra khaali dabba temp chahiye hota hai.");
 
-E("cpp","Program: Linear aur Binary Search","searching linear search binary search dhoondhna find element program",
+E("cpp","Program: Linear and Binary Search","searching linear search binary search dhoondhna find element program",
 "Searching matlab list mein koi cheez dhoondhna. Linear search ek ek karke sab check karta hai — asaan lekin sust. Binary search sorted list ke beech se shuru karta hai aur har dafa aadhi list kaat deta hai — bohat tez, lekin list ka sorted hona lazmi hai.",
 "Linear search checks one by one. Binary search halves a sorted list each step.",
 `#include <iostream>
@@ -1421,7 +1487,7 @@ int main() {
 "40 index 3 par mila",
 "found ko -1 se shuru karna akalmandi hai, kyunke -1 koi asal index nahi hota.");
 
-E("cpp","String ke Methods","string methods length substr find erase append compare getline reverse text functions",
+E("cpp","String Methods","string methods length substr find erase append compare getline reverse text functions",
 "C++ ki string ke paas tayyar kaam hain: length() harf ginna, substr() hissa kaatna, find() dhoondhna, erase() mitana, aur + se jodna. Poori line (space ke saath) leni ho to getline(cin, name) use karte hain. Ye methods string wale sawalon ko bohat asaan kar dete hain.",
 "String methods: length(), substr(), find(), erase(). getline reads a full line.",
 `#include <iostream>
@@ -1437,7 +1503,7 @@ int main() {
 "Length: 8\nPehle 2 harf: MA\nCodes kahan hai: 3\nMA Codes - Ghazi University",
 "find() woh index deta hai jahan lafz shuru hota hai. Na mile to khaas value npos aati hai.");
 
-E("cpp","Program: Even/Odd aur Sab Se Bara Number","even odd program largest three numbers positive negative check jift taaq",
+E("cpp","Program: Even/Odd and Largest Number","even odd program largest three numbers positive negative check jift taaq",
 "Even number woh hai jo 2 se poora taqseem ho, matlab n % 2 == 0. Sab se bara number dhoondhne ke liye pehle do ka muqabla karo, phir jeetne wale ka teesre se. Ye dono program exam ki bunyaad hain aur if-else ki behtareen practice hain.",
 "Even means n % 2 == 0. Compare numbers step by step to find the largest.",
 `#include <iostream>
@@ -1475,7 +1541,7 @@ int main() {
 "0 1 1 2 3 5 8",
 "a = b aur b = c wali tartib ulta kar doge to series bigar jayegi.");
 
-E("cpp","Program: Palindrome aur Number Reverse","palindrome reverse number ulta program check same digits",
+E("cpp","Program: Palindrome and Number Reversal","palindrome reverse number ulta program check same digits",
 "Palindrome woh number ya lafz hai jo ulta parho to bhi wohi rahe, jaise 121 ya madam. Tareeqa: number ko ulta karo (reverse) aur asal se muqabla karo. Reverse ke liye akhri digit n % 10 se nikalo aur rev = rev * 10 + digit karte jao.",
 "A palindrome reads the same backwards. Reverse the number and compare.",
 `#include <iostream>
@@ -1495,7 +1561,7 @@ int main() {
 "Reverse: 121\nPalindrome hai",
 "Asal number pehle alag dabbe mein bacha lo, kyunke loop mein n khatam ho jata hai.");
 
-E("cpp","Program: Digits ka Sum aur Armstrong Number","armstrong digits sum program number check cube exam",
+E("cpp","Program: Sum of Digits and Armstrong Number","armstrong digits sum program number check cube exam",
 "Digits nikalne ka jaadu do cheezon mein hai: n % 10 akhri digit deta hai aur n / 10 akhri digit hata deta hai. Armstrong number woh hai jis ke digits ke cube ka jama wohi number ho, jaise 153 = 1 + 125 + 27. Yehi tareeqa digits ke sum mein bhi lagta hai.",
 "n % 10 gives the last digit, n / 10 removes it. 153 is an Armstrong number.",
 `#include <iostream>
@@ -1515,7 +1581,7 @@ int main() {
 "Cubes ka sum: 153\nArmstrong number hai",
 "Digits wala har sawal % 10 aur / 10 se hal hota hai — ye jodi yaad kar lo.");
 
-E("cpp","Recursion (Function ka Khud ko Bulana)","recursion recursive function khud bulana factorial base case exam",
+E("cpp","Recursion (A Function Calling Itself)","recursion recursive function khud bulana factorial base case exam",
 "Recursion matlab function ka apne aap ko bulana. Har recursion mein do cheezein lazmi hain: base case jahan rukna hai, aur chhota hissa jo jawab ki taraf le jaye. Factorial is ki classic misaal hai: 5! = 5 x 4! aur 4! = 4 x 3! ... jab 1 aaye to ruk jao. Base case bhool jao to program phans jayega.",
 "Recursion is a function calling itself, with a base case to stop.",
 `#include <iostream>
@@ -1531,7 +1597,7 @@ int main() {
 "5 ka factorial = 120",
 "Pehle base case likho, phir recursive call — tartib yahi rakho, ghalti kam hogi.");
 
-E("cpp","Function Overloading aur Default Arguments","function overloading same name default arguments parameter polymorphism compile",
+E("cpp","Function Overloading and Default Arguments","function overloading same name default arguments parameter polymorphism compile",
 "Function overloading matlab ek hi naam ke kai function, lekin parameters alag — compiler khud sahi wala chunta hai. Default argument woh value hai jo na do to khud lag jati hai. Dono mil kar code ko lachakdar (flexible) banate hain.",
 "Overloading: same function name, different parameters. Default arguments fill missing values.",
 `#include <iostream>
@@ -1551,7 +1617,7 @@ int main() {
 "8\n4\nAssalam-o-Alaikum, Dost\nAssalam-o-Alaikum, Ali",
 "Sirf return type badal kar overloading nahi hoti, parameters ka farq lazmi hai.");
 
-E("cpp","References aur Pass by Reference","reference pass by reference value farq ampersand alias swap function",
+E("cpp","References and Pass by Reference","reference pass by reference value farq ampersand alias swap function",
 "Reference kisi variable ka doosra naam (alias) hai: int& r = x; likhne se r aur x ek hi dabba ban jate hain. Function ko reference bhejo to woh asal value badal sakta hai — swap wala program isi se banta hai. Pointer se asaan hai kyunke * lagana nahi padta.",
 "A reference is another name for a variable. Passing by reference lets a function change the original.",
 `#include <iostream>
@@ -1570,7 +1636,7 @@ int main() {
 "x = 20, y = 10",
 "& parameter mein lagao to asal value badlegi, na lagao to sirf copy badlegi.");
 
-E("cpp","Pointers, Arrays aur Dynamic Memory","pointer array dynamic memory new delete heap allocate size runtime",
+E("cpp","Pointers, Arrays and Dynamic Memory","pointer array dynamic memory new delete heap allocate size runtime",
 "Array ka naam asal mein us ke pehle element ka address hota hai, is liye pointer array par chal sakta hai. new se program chalte hue memory maangi jati hai — jab size pehle se na pata ho. Kaam khatam ho to delete se memory wapas karna lazmi hai warna memory leak hota hai.",
 "new allocates memory at runtime; delete frees it. Pointers can walk through arrays.",
 `#include <iostream>
@@ -1586,7 +1652,7 @@ int main() {
 "10 20 30",
 "new ke saath delete ki jodi yaad rakho — array ke liye delete[] lagta hai.");
 
-E("cpp","Constructor ki Types","constructor types default parameterized copy object bante hi init farq difference destructor",
+E("cpp","Types of Constructors","constructor types default parameterized copy object bante hi init farq difference destructor",
 "Constructor woh khaas function hai jo object bante hi khud chal jata hai aur us ki shuruaati values set karta hai. Is ka naam class jaisa hota hai aur return type koi nahi. Default constructor baghair value ke, parameterized values ke saath, aur copy constructor doosre object ki naqal bana kar object banata hai.",
 "A constructor runs when an object is created. Types: default, parameterized, copy.",
 `#include <iostream>
@@ -1632,7 +1698,7 @@ int main() {
 "Ali bana\nProgram chal raha hai\nAli khatam, safai ho gayi",
 "Object jis tartib mein bante hain, us ke ulti tartib mein khatam hote hain.");
 
-E("cpp","Encapsulation (Data ki Hifazat)","encapsulation private getter setter data hiding protection oop pillar",
+E("cpp","Encapsulation (Protecting Data)","encapsulation private getter setter data hiding protection oop pillar",
 "Encapsulation matlab data ko private karke chhupa dena aur sirf getter/setter functions se rasai dena. Is se koi bahir se ghalat value nahi daal sakta — setter pehle check kar sakta hai ke marks 0 se 100 ke darmiyan hain ya nahi. Ye OOP ke chaar sutoonon mein se ek hai.",
 "Encapsulation hides data as private and allows access through getter/setter methods.",
 `#include <iostream>
@@ -1657,7 +1723,7 @@ int main() {
 "Marks: 88\nGhalat marks!",
 "private cheez class ke bahir se seedhi nahi milti — yahi hifazat hai.");
 
-E("cpp","Inheritance C++ mein (Virasat)","inheritance cpp virasat base derived class public protected types oop",
+E("cpp","Inheritance in C++","inheritance cpp virasat base derived class public protected types oop",
 "Inheritance mein ek class (derived/child) doosri class (base/parent) ki cheezein virasat mein leti hai. C++ mein public inheritance sab se aam hai: class Student : public Person. Parent ki public cheezein child ko mil jati hain aur child apni cheezein jod sakta hai. Code dobara likhne se bach jata hai.",
 "Inheritance lets a derived class reuse a base class: class Child : public Parent.",
 `#include <iostream>
@@ -1680,7 +1746,7 @@ int main() {
 "Mera naam Ali\nMarks: 88",
 "protected cheezein child ko milti hain, private nahi miltin — ye farq exam mein poochha jata hai.");
 
-E("cpp","Polymorphism aur Virtual Functions","polymorphism virtual function overriding runtime oop many forms parent pointer",
+E("cpp","Polymorphism and Virtual Functions","polymorphism virtual function overriding runtime oop many forms parent pointer",
 "Polymorphism ka matlab hai ek hi naam, kai roop. Parent class ke pointer se child ka function chalana ho to parent mein virtual likhna padta hai, warna parent wala hi chalega. Is se program chalte hue faisla hota hai ke konsa function chalega — isay runtime polymorphism kehte hain.",
 "Polymorphism means many forms. virtual lets a parent pointer call the child function.",
 `#include <iostream>
@@ -1702,7 +1768,7 @@ int main() {
 "Bhau bhau!",
 "virtual bhool jao to parent wala function chalega — ye is topic ki sab se aam ghalti hai.");
 
-E("cpp","Abstraction aur Abstract Class","abstraction abstract class pure virtual interface chhupana oop pillar",
+E("cpp","Abstraction and Abstract Classes","abstraction abstract class pure virtual interface chhupana oop pillar",
 "Abstraction matlab sirf zaroori cheez dikhana, andar ki tafseel chhupana — jaise car chalane ke liye engine samajhna zaroori nahi. C++ mein pure virtual function (= 0) wali class abstract hoti hai; us ka object nahi banta, child class ko woh function lazmi banana padta hai.",
 "Abstraction hides details. A class with a pure virtual function (= 0) is abstract.",
 `#include <iostream>
@@ -1724,7 +1790,7 @@ int main() {
 "Circle ka area: 153.938",
 "Abstract class ka object nahi banta, sirf us ke child ka banta hai.");
 
-E("cpp","Static Members aur Friend Function","static member class variable shared friend function access private",
+E("cpp","Static Members and Friend Functions","static member class variable shared friend function access private",
 "Static member poori class ka saanjha hota hai — tamam objects ek hi value share karte hain, jaise students ki kul tadaad ginna. Friend function class ke bahir hota hai lekin use private cheezon tak rasai ki khaas ijazat milti hai. Dono khaas mauqon par kaam aate hain.",
 "A static member is shared by all objects. A friend function can access private data.",
 `#include <iostream>
@@ -1804,7 +1870,7 @@ int main() {
 "Ali Roll 101\nMarks: 88.5",
 "Struct ke member tak dot se pohnchte hain: s.name, s.roll.");
 
-E("cpp","Enum aur Union","enum enumeration union constants days colors fixed values",
+E("cpp","Enum and Union","enum enumeration union constants days colors fixed values",
 "Enum fix naamon ki list hai jin ke peeche numbers chhupe hote hain, jaise haftay ke din ya rang. Code mein 1, 2 ki jagah Monday, Tuesday likhna zyada saaf lagta hai. Union struct jaisa hai lekin tamam members ek hi jagah share karte hain — ek waqt mein sirf ek value rakhi ja sakti hai.",
 "An enum names a fixed set of values. A union shares one memory spot for its members.",
 `#include <iostream>
@@ -1819,7 +1885,7 @@ int main() {
 "Aaj ka din number: 2\nAaj Wednesday hai",
 "Enum ki ginti 0 se shuru hoti hai: Monday 0, Tuesday 1, Wednesday 2.");
 
-E("cpp","Templates ki Basics","templates generic function class type independent dobara use",
+E("cpp","Template Basics","templates generic function class type independent dobara use",
 "Template ek hi code ko har type par chalane deta hai. template <typename T> likh do, phir T ki jagah int, double, string jo bhejo wohi ban jata hai. STL ki poori library templates par bani hai. Ek dafa likho, har type par chalao.",
 "Templates write code once for all types using typename T.",
 `#include <iostream>
@@ -1837,7 +1903,7 @@ int main() {
 "8\n4\nMA Codes",
 "Ek hi add function int, double aur string teeno par chal gaya — yahi template ki taqat hai.");
 
-E("cpp","File Handling C++ mein","file handling ofstream ifstream write read save text fstream",
+E("cpp","File Handling in C++","file handling ofstream ifstream write read save text fstream",
 "Program band hone par data khatam ho jata hai, file mein save karne se mehfooz rehta hai. ofstream file mein likhta hai aur ifstream parhta hai, dono ke liye #include <fstream> chahiye. Kaam khatam ho to file band karna achi aadat hai.",
 "ofstream writes to a file, ifstream reads from it. Include fstream.",
 `#include <iostream>
@@ -1893,7 +1959,7 @@ int main() {
 "Total students: 3\n70 85 90",
 "for (int m : marks) ko range-based for kehte hain — har cheez ek ek karke milti hai.");
 
-E("cpp","STL Map, Set aur sort()","stl map set sort algorithm array key value unique tartib library",
+E("cpp","STL Map, Set and sort()","stl map set sort algorithm array key value unique tartib library",
 "Map mein har cheez ki ek chabi (key) aur value hoti hai, jaise naam ke saath marks. Set mein har cheez sirf ek dafa rehti hai aur khud sort ho jati hai. sort() function vector ya array ko ek line mein tartib de deta hai. Ye teenon STL ke sab se kaam ke auzaar hain.",
 "map stores key-value pairs, set keeps unique sorted values, sort() orders a list.",
 `#include <iostream>
@@ -1915,7 +1981,7 @@ int main() {
 "Ali ke marks: 88\n10 20 40 50",
 "sort ke liye #include <algorithm> chahiye. Ulta sort chahiye to greater<int>() jod do.");
 
-E("cpp","Scope: Local, Global aur Static Variable","scope local global static variable namespace zindagi kahan tak",
+E("cpp","Scope: Local, Global and Static Variables","scope local global static variable namespace zindagi kahan tak",
 "Variable jahan banta hai wahin tak zinda rehta hai — isay scope kehte hain. Function ke andar wala local, bahir wala global jo sab ko milta hai. Static local variable function khatam hone par bhi apni value yaad rakhta hai. Namespace naamon ke takrao se bachata hai, jaise std::cout.",
 "Local variables live inside a function, globals everywhere. Static locals remember values.",
 `#include <iostream>
@@ -1960,7 +2026,7 @@ int main() {
 "op ki value badal kar +, -, * try karo — har dafa sahi hisaab milega.");
 
 /* ---------------- Python mazeed topics ---------------- */
-E("py","Data Types aur Type Conversion","data types int float str bool list type conversion casting badalna",
+E("py","Data Types and Type Conversion","data types int float str bool list type conversion casting badalna",
 "Python ki aam types hain: int (poora number), float (decimal), str (alfaz), bool (True/False) aur list. type() se kisi cheez ki type pata chalti hai. Ek type ko doosri mein badalna conversion hai: int('25') alfaz ko number banata hai aur str(25) number ko alfaz.",
 "Common types: int, float, str, bool. type() checks, int()/str()/float() convert.",
 `age = "20"
@@ -1972,7 +2038,7 @@ print(str(100) + " rupees")`,
 "<class 'str'>\n21\n5.0\n100 rupees",
 "input() hamesha str deta hai, is liye hisaab se pehle int() lazmi hai.");
 
-E("py","Operators Python mein","operators arithmetic comparison logical and or not modulus power floor division",
+E("py","Operators in Python","operators arithmetic comparison logical and or not modulus power floor division",
 "Python ke hisaab wale operator + - * / hain, % remainder deta hai, // poori taqseem (floor division) aur ** power. Muqable ke liye == != > < aur shartein jodne ke liye and, or, not — alfaz mein likhe jate hain, nishanon mein nahi. in se check hota hai ke cheez list mein hai ya nahi.",
 "Python uses + - * / % // ** for math and and/or/not for logic.",
 `print(7 / 2)
@@ -1984,7 +2050,7 @@ print("aam" in ["aam", "kela"])`,
 "3.5\n3\n1\n8\nTrue\nTrue",
 "/ hamesha decimal jawab deta hai, // decimal kaat deta hai.");
 
-E("py","String Slicing aur Methods","string slicing index methods split join replace strip find text kaatna",
+E("py","String Slicing and Methods","string slicing index methods split join replace strip find text kaatna",
 "Slicing se string ka hissa kaat sakte hain: s[0:2] pehle do harf, s[::-1] poori string ulti. Methods mein split() alfaz todta hai, join() jodta hai, replace() badalta hai aur strip() kinaron ki khaali jagah saaf karta hai. Negative index end se ginna shuru karta hai.",
 "Slicing cuts strings: s[0:2], s[::-1] reverses. split/join/replace/strip are key methods.",
 `s = "MA Codes"
@@ -1997,7 +2063,7 @@ print("-".join(words))`,
 "MA\ns\nsedoC AM\n['Ali', 'Ahmed', 'Sara']\nAli-Ahmed-Sara",
 "s[::-1] string ulta karne ka sab se chhota tareeqa hai — interview mein aksar poochha jata hai.");
 
-E("py","f-string se Formatting","f string formatting print message value jodna format py",
+E("py","Formatting with f-strings","f string formatting print message value jodna format py",
 "f-string message mein values jodne ka sab se saaf tareeqa hai: quotes se pehle f lagao aur value ko curly brackets mein likh do. Decimal ko do jagah tak rakhna ho to {marks:.2f} likhte hain. Purane + wale tareeqe se ye zyada parhne mein asaan hai.",
 "f-strings put values inside text with { }. Use :.2f for two decimal places.",
 `name = "Ali"
@@ -2007,7 +2073,7 @@ print(f"Agly saal umar {20 + 1} hogi")`,
 "Ali ke marks 88.46 hain\nAgly saal umar 21 hogi",
 "Quotes se pehle f lagana mat bhoolna, warna {name} waisa ka waisa print ho jayega.");
 
-E("py","List Methods aur Slicing","list methods append insert remove pop sort reverse index count slicing",
+E("py","List Methods and Slicing","list methods append insert remove pop sort reverse index count slicing",
 "List ke tayyar kaam: append() end par jodna, insert() beech mein dalna, remove() value se mitana, pop() akhri nikalna, sort() tartib dena aur reverse() ulta karna. Slicing list par bhi chalti hai: marks[1:3] doosri aur teesri value deti hai.",
 "List methods: append, insert, remove, pop, sort, reverse. Slicing works too.",
 `marks = [70, 85, 90, 60]
@@ -2032,7 +2098,7 @@ print(even)`,
 "[1, 4, 9, 16, 25]\n[10, 20, 30]",
 "Pehle aam loop likho, phir use comprehension mein badlo — samajh khud aa jayega.");
 
-E("py","Tuple aur List se Farq","tuple list farq difference immutable change nahi hota brackets",
+E("py","Tuple vs List: The Difference","tuple list farq difference immutable change nahi hota brackets",
 "Tuple list jaisa hai lekin badla nahi ja sakta — ek dafa ban gaya to fix. List square brackets [] mein, tuple gol brackets () mein banta hai. Jo data badalna na ho, jaise haftay ke din ya coordinates, wahan tuple use karte hain. Ye farq interview ka mashhoor sawal hai.",
 "A tuple is like a list but cannot be changed. Lists use [ ], tuples use ( ).",
 `days = ("Monday", "Tuesday", "Wednesday")
@@ -2044,7 +2110,7 @@ print(x, y)`,
 "Monday\n3\n10 20",
 "Tuple ki value badalne ki koshish karoge to error milega — yahi us ki hifazat hai.");
 
-E("py","Set (Unique Cheezein)","set unique duplicate union intersection difference collection",
+E("py","Sets (Unique Items)","set unique duplicate union intersection difference collection",
 "Set mein har cheez sirf ek dafa rehti hai — duplicate khud khatam ho jate hain. Do sets ka union (sab), intersection (saanjha) aur difference (farq) nikal sakta hai. List se duplicate hatane ka sab se tez tareeqa set banana hai.",
 "A set keeps unique values only. Union, intersection and difference compare sets.",
 `numbers = [1, 2, 2, 3, 3, 3, 4]
@@ -2057,7 +2123,7 @@ print("Sab:", a | b)`,
 "{1, 2, 3, 4}\nSaanjha: {3}\nSab: {1, 2, 3, 4, 5}",
 "Set mein tartib ki guarantee nahi hoti — index se cheez nahi milti.");
 
-E("py","Dictionary ke Methods","dictionary methods keys values items get update add delete record",
+E("py","Dictionary Methods","dictionary methods keys values items get update add delete record",
 "Dictionary mein nayi cheez jodna asaan hai: student['city'] = 'DG Khan'. keys() tamam chabiyan, values() tamam values aur items() dono jode deta hai. get() mehfooz tareeqa hai — chabi na mile to error ki jagah None ya apni di hui value milti hai.",
 "Dictionary methods: keys(), values(), items(), get(). Add with dict[key] = value.",
 `student = {"name": "Ali", "marks": 88}
@@ -2070,7 +2136,7 @@ for key, value in student.items():
 "{'name': 'Ali', 'marks': 88, 'city': 'Dera Ghazi Khan'}\n['name', 'marks', 'city']\nNahi di gayi\nname = Ali\nmarks = 88\ncity = Dera Ghazi Khan",
 "student['age'] chabi na ho to error dega, get() nahi dega — get() mehfooz hai.");
 
-E("py","break, continue aur pass","break continue pass loop rokna skip khaali jagah",
+E("py","break, continue and pass","break continue pass loop rokna skip khaali jagah",
 "break loop khatam karta hai, continue is dafa ka kaam chhod kar agli dafa par jata hai, aur pass kuch nahi karta — sirf khaali jagah bharta hai jahan code baad mein likhna ho. Teeno loop aur sharton par control dete hain.",
 "break stops, continue skips one round, pass does nothing (a placeholder).",
 `for i in range(1, 11):
@@ -2082,7 +2148,7 @@ E("py","break, continue aur pass","break continue pass loop rokna skip khaali ja
 "1 2 4 5 6",
 "pass wahan lagta hai jahan Python code maangta hai lekin tum abhi likhna nahi chahte.");
 
-E("py","range, enumerate aur zip","range enumerate zip loop index saath ginna jode",
+E("py","range, enumerate and zip","range enumerate zip loop index saath ginna jode",
 "range() numbers ki series deta hai, enumerate() list ke saath number (index) bhi deta hai, aur zip() do lists ko jode jode chala deta hai. Ye teenon loop ko saaf aur professional banate hain — haath se counter badhane ki zaroorat nahi padti.",
 "range makes numbers, enumerate adds index, zip walks two lists together.",
 `names = ["Ali", "Ahmed", "Sara"]
@@ -2109,7 +2175,7 @@ intro("Sara", city="Multan")`,
 "100\nAli - Dera Ghazi Khan\nSara - Multan",
 "Default wale parameter hamesha aakhir mein rakho, warna error aayega.");
 
-E("py","Lambda, map aur filter","lambda anonymous function map filter short chhota function",
+E("py","Lambda, map and filter","lambda anonymous function map filter short chhota function",
 "Lambda ek line ka baghair naam wala function hai: lambda x: x * x. map() list ki har cheez par function chalata hai aur filter() shart par khari utarne wali cheezein chhant deta hai. Chhote kaamon ke liye ye teeno bohat kaam ke hain.",
 "lambda makes a one-line function. map transforms, filter selects.",
 `square = lambda x: x * x
@@ -2122,7 +2188,7 @@ print(doubled)`,
 "25\nPass marks: [70, 90, 85]\n[140, 90, 180, 60, 170]",
 "map aur filter ke jawab ko list() mein lapeto warna print mein ajeeb si cheez aayegi.");
 
-E("py","Recursion Python mein","recursion recursive function base case factorial khud bulana",
+E("py","Recursion in Python","recursion recursive function base case factorial khud bulana",
 "Recursion mein function khud ko bulata hai. Base case woh jagah hai jahan rukna hai, warna function hamesha chalta rahega aur error aayega. Factorial aur Fibonacci recursion ki classic misaalein hain, lekin bare numbers par loop zyada mehfooz rehta hai.",
 "Recursion is a function calling itself, with a base case to stop.",
 `def fact(n):
@@ -2163,7 +2229,7 @@ finally:
 "Zero se taqseem nahi hoti!\nProgram khatam",
 "Khaas error ka naam likho (ZeroDivisionError) taake doosri ghaltiyan chhup na jayein.");
 
-E("py","File Handling ke Modes","file modes read write append readlines with open text save parhna likhna",
+E("py","File Handling Modes","file modes read write append readlines with open text save parhna likhna",
 "File kholne ke teen aam mode hain: r parhna, w likhna (purana mita kar), aur a end par jodna (append). readlines() tamam lines ki list deta hai. with wala tareeqa file ko khud band kar deta hai, is liye hamesha wohi use karo.",
 "File modes: r read, w write (overwrite), a append. The with block closes safely.",
 `with open("students.txt", "w") as f:
@@ -2179,7 +2245,7 @@ with open("students.txt", "r") as f:
 "Ali 88\nAhmed 76\nSara 92",
 "w mode purani file mita deta hai — data bachana ho to a (append) use karo.");
 
-E("py","Inheritance Python mein (Virasat)","inheritance python virasat parent child super class oop extends",
+E("py","Inheritance in Python","inheritance python virasat parent child super class oop extends",
 "Python mein child class brackets mein parent ka naam likh kar virasat leti hai: class Student(Person). super() se parent ka __init__ bulate hain taake us ki cheezein bhi set ho jayein. Child parent ki cheezein use bhi kar sakta hai aur badal bhi sakta hai (overriding).",
 "Inheritance: class Child(Parent). super() calls the parent setup.",
 `class Person:
@@ -2199,7 +2265,7 @@ print("Marks:", s.marks)`,
 "Mera naam Ali\nMarks: 88",
 "super().__init__ bhool jao to parent wali cheezein set nahi hongi.");
 
-E("py","Encapsulation aur Private Variables","encapsulation private variable underscore getter setter property data hiding",
+E("py","Encapsulation and Private Variables","encapsulation private variable underscore getter setter property data hiding",
 "Python mein naam se pehle do underscore __ lagane se variable private ho jata hai — bahir se seedha nahi milta. Rasai getter/setter methods se dete hain taake ghalat value roki ja sake. Ek underscore _ sirf ishara hai ke ye andar ki cheez hai.",
 "Double underscore __ makes a variable private in Python. Use getter/setter methods.",
 `class Student:
@@ -2219,7 +2285,7 @@ s.set_marks(150)`,
 "88\nGhalat marks!",
 "0 <= m <= 100 Python ki khaas sahulat hai — do shartein ek saath check ho jati hain.");
 
-E("py","Class Variable, Static aur Class Method","class variable instance variable staticmethod classmethod shared oop",
+E("py","Class Variables, Static and Class Methods","class variable instance variable staticmethod classmethod shared oop",
 "Instance variable har object ka apna hota hai, class variable tamam objects ka saanjha — jaise university ka naam. @staticmethod baghair object ke chalta hai aur @classmethod ko class khud milti hai (cls). Teeno ka farq OOP ke viva mein aksar poochha jata hai.",
 "Instance variables belong to each object; class variables are shared by all.",
 `class Student:
@@ -2236,7 +2302,7 @@ print("Total students:", Student.total)`,
 "Ali - Ghazi University\nTotal students: 2",
 "Saanjhi cheez class ke naam se badlo: Student.total — har object ko nayi value milegi.");
 
-E("py","Magic Methods (__str__ waghera)","magic methods dunder str len repr special object print",
+E("py","Magic Methods (__str__ and More)","magic methods dunder str len repr special object print",
 "Magic methods woh khaas functions hain jin ke naam ke dono taraf do underscore hote hain. __str__ batata hai ke object print ho to kya dikhe, __len__ len() ka jawab deta hai. Ye Python ko tumhari class ke saath dostana bana dete hain.",
 "Magic methods like __str__ and __len__ teach Python how to handle your objects.",
 `class Student:
@@ -2265,7 +2331,7 @@ for x in ginna(5):
 "1 2 3 4 5",
 "return function khatam kar deta hai, yield sirf rok kar value deta hai.");
 
-E("py","Decorators ki Basics","decorators wrapper function modify at sign advance python",
+E("py","Decorator Basics","decorators wrapper function modify at sign advance python",
 "Decorator ek function ko lapet kar us mein extra kaam jod deta hai, baghair asal function badle. @ wala nishan function ke upar lagta hai. Logging, time ginna aur login check jaise kaam decorators se hote hain — ye advance lekin bohat kaam ka topic hai.",
 "A decorator wraps a function to add extra behaviour, written with @ above it.",
 `def mera_decorator(func):
@@ -2283,7 +2349,7 @@ salam()`,
 "Function se pehle\nAssalam-o-Alaikum!\nFunction ke baad",
 "Decorator asal mein ek function hai jo doosra function le kar naya function wapas deta hai.");
 
-E("py","Program: Prime aur Fibonacci","prime fibonacci program check series exam numbers",
+E("py","Program: Prime Numbers and Fibonacci","prime fibonacci program check series exam numbers",
 "Prime number sirf 1 aur apne aap se taqseem hota hai. Fibonacci mein har number pichhle do ka jama hai. Dono program loop aur shart ki behtareen practice hain aur exam mein baar baar aate hain.",
 "Prime numbers divide only by 1 and themselves. Fibonacci adds the previous two.",
 `def is_prime(n):
@@ -2304,7 +2370,7 @@ for i in range(7):
 "7 prime hai? True\n10 prime hai? False\n0 1 1 2 3 5 8",
 "a, b = b, a + b ek hi line mein dono values badal deta hai — Python ki khaas sahulat.");
 
-E("py","Program: Palindrome, Reverse aur Vowel Count","palindrome reverse string vowel count program ulta harf ginna",
+E("py","Program: Palindrome, Reversal and Vowel Count","palindrome reverse string vowel count program ulta harf ginna",
 "String ko [::-1] se ulta karke asal se muqabla karo to palindrome check ho jata hai. Vowel ginne ke liye har harf ko aeiou mein dhoondho. Ye chhote program string ki practice ke liye best hain.",
 "Reverse with [::-1] to check palindromes. Count vowels by checking each letter.",
 `word = "madam"
@@ -2320,7 +2386,7 @@ print("Vowels:", vowels)`,
 "madam palindrome hai\nVowels: 9",
 "lower() pehle lagao taake bare aur chhote harf dono ginne jayein.");
 
-E("py","Program: Sorting aur Searching","sorting searching bubble sort linear search binary program tartib dhoondhna",
+E("py","Program: Sorting and Searching","sorting searching bubble sort linear search binary program tartib dhoondhna",
 "Python mein sorted() ek line mein sort kar deta hai, lekin exam ke liye bubble sort haath se likhna seekho. Searching ke liye in operator sab se asaan hai, lekin linear search ka loop samajhna zaroori hai kyunke yehi bunyaad hai.",
 "sorted() sorts in one line; bubble sort teaches the idea. in checks membership.",
 `marks = [50, 20, 40, 10, 30]
@@ -2348,7 +2414,7 @@ for i in range(4, 0, -1):
 "* \n* * \n* * * \n* * * * \n\n* * * * \n* * * \n* * \n*",
 "range(4, 0, -1) ulta ginna hai — teesra number step hai.");
 
-E("py","Program: Calculator aur Number Guessing","calculator guessing game program random number khel project",
+E("py","Program: Calculator and Number Guessing","calculator guessing game program random number khel project",
 "Calculator if-elif se operation chunta hai. Number guessing game mein computer random number sochta hai aur tum andaza lagate ho — loop, shart aur random teeno ki practice ek saath. Ye chhote project seekhne ka sab se mazaydar tareeqa hain.",
 "A calculator picks operations with if-elif. A guessing game uses random and loops.",
 `def calculator(a, b, op):
@@ -2387,7 +2453,7 @@ print("Sab se zyada marks:", best["name"])`,
 "Ali - 88\nAhmed - 76\nSara - 92\nSab se zyada marks: Sara",
 "max() mein key=lambda batata hai ke muqabla kis cheez par karna hai.");
 
-E("py","Boolean, None aur Conditions Advance","boolean none true false truthy falsy and or not in is condition",
+E("py","Boolean, None and Advanced Conditions","boolean none true false truthy falsy and or not in is condition",
 "Boolean sirf True ya False hota hai. None ka matlab hai kuch bhi nahi — khaali value. Python mein 0, khaali string aur khaali list False mane jate hain, baqi sab True. and/or/not aur in/is se shartein saaf likhi jati hain.",
 "Boolean is True/False. None means no value. Empty things count as False.",
 `name = ""
@@ -2402,7 +2468,7 @@ if 18 <= age <= 60:
 "False False True\nResult abhi nahi aaya\nVote de sakte hain",
 "None check karne ke liye == ki jagah is None likhna professional tareeqa hai.");
 
-E("py","pip, Virtual Environment aur Python Chalana","pip install package virtual environment venv run python file terminal command",
+E("py","pip, Virtual Environments and Running Python","pip install package virtual environment venv run python file terminal command",
 "pip se doosron ki banayi libraries install hoti hain: pip install requests. Virtual environment har project ki libraries alag rakhta hai taake takrao na ho. File chalane ke liye terminal mein python file.py likhte hain. Ye cheezein har Python student ko aani chahiyein.",
 "pip installs libraries. A virtual environment keeps each project's libraries separate.",
 `# Library install karna
@@ -2420,7 +2486,7 @@ python main.py`,
 "Har project ke liye alag virtual environment banao — bare maslon se bach jaoge.");
 
 /* ---------------- Java mazeed topics ---------------- */
-E("java","JVM, JDK, JRE aur Program Chalana","jvm jdk jre compile javac run bytecode farq difference setup",
+E("java","JVM, JDK, JRE and Running a Program","jvm jdk jre compile javac run bytecode farq difference setup",
 "JDK woh auzaar hain jin se Java program banta aur compile hota hai. JRE woh mahol hai jis mein program chalta hai. JVM asal machine hai jo bytecode ko samajh kar chalati hai — isi liye Java har computer par chal jata hai: ek dafa likho, har jagah chalao. javac compile karta hai, java chalata hai.",
 "JDK builds, JRE runs, JVM executes bytecode. javac compiles, java runs.",
 `# Pehle compile karo (Main.java se Main.class bane gi)
@@ -2431,7 +2497,7 @@ java Main`,
 "Program ka output screen par aa jayega. Compile mein ghalti ho to pehle woh theek karni hogi.",
 "File ka naam aur public class ka naam ek jaisa hona lazmi hai.");
 
-E("java","Operators, Casting aur final","operators casting final constant convert double int modulus logical",
+E("java","Operators, Casting and final","operators casting final constant convert double int modulus logical",
 "Java ke operator C++ jaise hi hain: + - * / % hisaab, == != > < muqabla, && || ! shartein. Casting mein (double) likh kar type badalte hain. final wali value constant ban jati hai — ek dafa set, phir kabhi nahi badalti.",
 "Operators do math and logic. Casting converts types. final makes a constant.",
 `public class Main {
@@ -2447,7 +2513,7 @@ E("java","Operators, Casting aur final","operators casting final constant conver
 "3\n3.5\n1\nPI: 3.14159",
 "int ko int se taqseem karne par decimal kat jata hai — casting se bachao.");
 
-E("java","Switch Statement Java mein","switch case break default menu choice din",
+E("java","Switch Statement in Java","switch case break default menu choice din",
 "Jab ek value ke kai mumkin jawab hon to switch lambi if-else se saaf lagta hai. Har case ke baad break lazmi hai warna program agle case mein bhi ghus jayega. Koi case match na ho to default chalta hai. Menu aur dinon wale program is ki misaal hain.",
 "switch picks one case from many. break stops it falling into the next case.",
 `public class Main {
@@ -2464,7 +2530,7 @@ E("java","Switch Statement Java mein","switch case break default menu choice din
 "Wednesday",
 "break bhoolna switch ki sab se mashhoor ghalti hai.");
 
-E("java","else-if, Nested if aur Ternary","else if nested ternary grade conditions ladder short if",
+E("java","else-if, Nested if and Ternary","else if nested ternary grade conditions ladder short if",
 "Zyada shartein hon to else-if ki seedhi banti hai, if ke andar if ko nested kehte hain, aur ternary operator ek line ka if-else hai: shart ? jawab1 : jawab2. Grade wala program teeno ki practice ke liye best hai.",
 "else-if ladders check many conditions. Ternary is a one-line if-else.",
 `public class Main {
@@ -2482,7 +2548,7 @@ E("java","else-if, Nested if aur Ternary","else if nested ternary grade conditio
 "Grade B\nPass",
 "Sab se bari shart pehle rakho, warna chhoti shart pehle pakar legi.");
 
-E("java","do-while, break, continue aur Enhanced for","do while break continue enhanced for each loop rokna skip",
+E("java","do-while, break, continue and Enhanced for","do while break continue enhanced for each loop rokna skip",
 "do-while pehle chalata hai phir check karta hai, is liye ek dafa lazmi chalta hai. break loop khatam karta hai, continue ek dafa skip karta hai. Enhanced for loop array ki har cheez ek ek karke deta hai — index ki fikar nahi rehti.",
 "do-while runs at least once. Enhanced for visits every array item.",
 `public class Main {
@@ -2503,7 +2569,7 @@ E("java","do-while, break, continue aur Enhanced for","do while break continue e
 "1 2 3 4 5 \n70 85 90",
 "Enhanced for mein index nahi milta — index chahiye to aam for loop use karo.");
 
-E("java","2D Array Java mein","2d array matrix rows columns table two dimensional",
+E("java","2D Arrays in Java","2d array matrix rows columns table two dimensional",
 "2D array qataron aur khanon wali table hai: int[][] marks = new int[2][3] matlab 2 qatarein, 3 khane. Nested loop se poori table print hoti hai aur marks.length qataron ki tadaad deta hai. Result sheet aur matrix wale sawal isi se hal hote hain.",
 "A 2D array is a table: int[][] with rows and columns, printed with nested loops.",
 `public class Main {
@@ -2520,7 +2586,7 @@ E("java","2D Array Java mein","2d array matrix rows columns table two dimensiona
 "70 80 90 \n60 75 85",
 "marks[i].length har qatar ke khane ginata hai — qatarein alag size ki bhi ho sakti hain.");
 
-E("java","String Methods aur StringBuilder","string methods substring charat split replace trim stringbuilder text",
+E("java","String Methods and StringBuilder","string methods substring charat split replace trim stringbuilder text",
 "Java String ke kaam ke methods: length() ginna, charAt() harf nikalna, substring() hissa kaatna, split() todna, replace() badalna, trim() kinare saaf karna. Baar baar jodna ho to StringBuilder tez padta hai kyunke String har dafa nayi banti hai.",
 "String methods: charAt, substring, split, replace, trim. StringBuilder joins efficiently.",
 `public class Main {
@@ -2539,7 +2605,7 @@ E("java","String Methods aur StringBuilder","string methods substring charat spl
 "8\nM\nCodes\nMA Programming\nGhazi University",
 "substring(3) teesre index se end tak deta hai. Index 0 se shuru hota hai.");
 
-E("java","Constructor Overloading, this aur super","constructor overloading this super parent child init object",
+E("java","Constructor Overloading, this and super","constructor overloading this super parent child init object",
 "Ek class ke kai constructor ho sakte hain agar parameters alag hon — ye overloading hai. this maujooda object ko, aur super parent class ko bulata hai. this() se ek constructor doosre ko bhi bula sakta hai. Naam ek jaisay hon to this.name se wazeh ho jata hai.",
 "Constructors can be overloaded. this is the current object, super is the parent.",
 `class Student {
@@ -2565,7 +2631,7 @@ public class Main {
 "Unknown - 0\nAli - 88",
 "this() ya super() constructor ki sab se pehli line honi chahiye.");
 
-E("java","Encapsulation (Getter aur Setter)","encapsulation private getter setter data hiding protection oop",
+E("java","Encapsulation (Getters and Setters)","encapsulation private getter setter data hiding protection oop",
 "Encapsulation mein data private karke chhupa dete hain aur getter/setter se rasai dete hain. Setter ghalat value rok sakta hai, jaise marks 100 se zyada na hon. Ye OOP ka bunyaadi sutoon hai aur har professional class mein milta hai.",
 "Encapsulation hides data as private, accessed through getter and setter methods.",
 `class Student {
@@ -2588,7 +2654,7 @@ public class Main {
 "Marks: 88\nGhalat marks!",
 "private field bahir se seedha nahi milta — yahi data ki hifazat hai.");
 
-E("java","Overloading vs Overriding ka Farq","overloading overriding farq difference polymorphism method same name",
+E("java","Overloading vs Overriding: The Difference","overloading overriding farq difference polymorphism method same name",
 "Overloading ek hi class mein ek naam ke kai method hain jin ke parameters alag hon — faisla compile time par hota hai. Overriding mein child class parent ke method ko apne tareeqe se dobara likhti hai — faisla runtime par hota hai. Ye farq viva ka sab se mashhoor sawal hai.",
 "Overloading: same name, different parameters. Overriding: child rewrites parent method.",
 `class Calc {
@@ -2614,7 +2680,7 @@ public class Main {
 "8\n4.0\nBhau bhau!",
 "@Override likhne se compiler check kar leta hai ke parent mein woh method hai bhi ya nahi.");
 
-E("java","Polymorphism Java mein","polymorphism runtime parent reference child object many forms oop",
+E("java","Polymorphism in Java","polymorphism runtime parent reference child object many forms oop",
 "Polymorphism matlab ek naam kai roop. Parent type ke variable mein child ka object rakh sakte hain, aur method child wala chalta hai. Is se ek hi code mukhtalif objects par alag bartao karta hai — bare program isi par bante hain.",
 "Polymorphism: a parent reference can hold a child object and call its method.",
 `class Animal {
@@ -2658,7 +2724,7 @@ public class Main {
 "Ye ek shape hai\nArea: 153.93791",
 "Abstract class mein aam method bhi ho sakte hain, interface se yehi farq hai.");
 
-E("java","Interface Java mein","interface implements contract abstract multiple inheritance oop farq difference",
+E("java","Interfaces in Java","interface implements contract abstract multiple inheritance oop farq difference",
 "Interface ek muahida (contract) hai: jo class use implements karegi, use tamam methods lazmi banane honge. Ek class kai interface le sakti hai, is liye Java mein multiple inheritance ki kami interface se poori hoti hai. Android aur bare projects mein interface har jagah hai.",
 "An interface is a contract. A class implements it and must provide all methods.",
 `interface Animal {
@@ -2682,7 +2748,7 @@ public class Main {
 "Bhau bhau!\nMeow!",
 "Interface ke method khud public hote hain, class mein public likhna lazmi hai.");
 
-E("java","Access Modifiers aur Packages","access modifiers public private protected default package import folder",
+E("java","Access Modifiers and Packages","access modifiers public private protected default package import folder",
 "Access modifier batata hai cheez kahan tak dikhegi: public sab ko, private sirf apni class ko, protected child aur package ko, aur baghair modifier wali sirf apne package ko. Package mutaliqa classes ka folder hai, aur import se doosre package ki class bulate hain.",
 "public: everywhere, private: own class, protected: child/package, default: package.",
 `// File: university/Student.java
@@ -2715,7 +2781,7 @@ E("java","Exception Handling (try, catch, finally)","exception handling try catc
 "Zero se taqseem nahi hoti!\nProgram khatam",
 "Khaas exception pakdo, har cheez ke liye Exception nahi — ghalti chhup jati hai.");
 
-E("java","File Handling Java mein","file handling filewriter filereader scanner write read save text io",
+E("java","File Handling in Java","file handling filewriter filereader scanner write read save text io",
 "Java mein file mein likhne ke liye FileWriter aur parhne ke liye Scanner ya FileReader use hota hai. File ka kaam IOException de sakta hai, is liye try-catch lazmi hai. Kaam khatam ho to file band karna ya try-with-resources use karna professional tareeqa hai.",
 "FileWriter writes files, Scanner reads them. File work needs try-catch.",
 `import java.io.FileWriter;
@@ -2740,7 +2806,7 @@ public class Main {
 "File se parha: MA Codes se seekha!",
 "FileWriter purani file mita deta hai. End par jodna ho to doosra parameter true do.");
 
-E("java","ArrayList (Collections ki Shuruaat)","arraylist collections list add remove size dynamic array java util",
+E("java","ArrayList (Getting Started with Collections)","arraylist collections list add remove size dynamic array java util",
 "ArrayList array ka samajhdar roop hai: size khud barhta hai, add() se cheez judti hai, remove() se nikalti hai aur size() tadaad deta hai. Type angle brackets mein batate hain, jaise ArrayList<String>. Asal projects mein array se zyada ArrayList use hoti hai.",
 "ArrayList is a dynamic list: add, remove, get and size. Import java.util.",
 `import java.util.ArrayList;
@@ -2761,7 +2827,7 @@ public class Main {
 "[Ali, Ahmed, Sara]\nTotal: 3\nPehla: Ali\n[Ali, Sara]",
 "ArrayList mein number rakhna ho to Integer likhte hain, int nahi.");
 
-E("java","HashMap aur HashSet","hashmap hashset collections map key value set unique dictionary",
+E("java","HashMap and HashSet","hashmap hashset collections map key value set unique dictionary",
 "HashMap mein chabi (key) ke saath value rehti hai, jaise naam ke saath marks — put() se rakho, get() se nikalo. HashSet mein har cheez sirf ek dafa rehti hai, duplicate khud ruk jate hain. Dono collections ke sab se kaam ke auzaar hain.",
 "HashMap stores key-value pairs. HashSet keeps unique values only.",
 `import java.util.HashMap;
@@ -2784,7 +2850,7 @@ public class Main {
 "Ali ke marks: 88\n2 sheher: [Lahore, Multan]",
 "HashSet mein tartib ki guarantee nahi hoti — output ki tartib badal sakti hai.");
 
-E("java","Generics ki Basics","generics type safety angle brackets generic class method list",
+E("java","Generics Basics","generics type safety angle brackets generic class method list",
 "Generics se ek hi class ya method har type par chal sakta hai, aur ghalat type compile time par hi pakri jati hai. ArrayList<String> mein sirf String jayegi, number daloge to compiler rok dega. <T> ka matlab hai type baad mein bataunga.",
 "Generics make code work for any type safely, like ArrayList<String> or <T>.",
 `class Box<T> {
@@ -2805,7 +2871,7 @@ public class Main {
 "Ali - 88",
 "Ek hi Box class String aur Integer dono ke liye chal gayi — yahi generics hai.");
 
-E("java","Static aur Final Keyword","static final keyword class shared constant baghair object",
+E("java","Static and Final Keywords","static final keyword class shared constant baghair object",
 "Static cheez poori class ki hoti hai, object ki nahi — baghair object banaye class ke naam se milti hai, jaise Math.PI. Static method bhi aise hi bulta hai. Final value constant ban jati hai, final method override nahi hota aur final class ki virasat nahi milti.",
 "static belongs to the class, not objects. final means cannot change.",
 `class Student {
@@ -2825,7 +2891,7 @@ public class Main {
 "Ghazi University\nTotal students: 2",
 "main static is liye hai taake JVM baghair object banaye use bula sake.");
 
-E("java","Wrapper Classes aur parseInt","wrapper class integer parseint convert string number autoboxing double",
+E("java","Wrapper Classes and parseInt","wrapper class integer parseint convert string number autoboxing double",
 "Wrapper class primitive type ka object roop hai: int ka Integer, double ka Double. Integer.parseInt alfaz ko number banata hai — input wale program mein bohat kaam aata hai. Autoboxing mein Java khud int ko Integer bana deta hai, jaise ArrayList mein.",
 "Wrapper classes wrap primitives: Integer, Double. parseInt converts text to number.",
 `public class Main {
@@ -2841,7 +2907,7 @@ E("java","Wrapper Classes aur parseInt","wrapper class integer parseint convert 
 "300\n7.0\n2147483647",
 "parseInt ko ghalat text doge to NumberFormatException aayega — try-catch lagao.");
 
-E("java","Math Class aur Random","math class random sqrt pow max min abs number game",
+E("java","Math Class and Random Numbers","math class random sqrt pow max min abs number game",
 "Math class mein tayyar hisaab hai: sqrt() jazar, pow() power, max/min bara chhota, abs() manfi ko musbat. Math.random() 0 se 1 ke darmiyan achanak number deta hai — guessing game ke liye best. Ye sab static hain, object nahi banana padta.",
 "Math gives sqrt, pow, max, min, abs and random — all static, no object needed.",
 `public class Main {
@@ -2857,7 +2923,7 @@ E("java","Math Class aur Random","math class random sqrt pow max min abs number 
 "4.0\n8.0\n25\n7\nDice 1 se 6 ke darmiyan aayega",
 "Math.random() * 6 + 1 ko int banane se 1 se 6 tak ka number milta hai.");
 
-E("java","Recursion Java mein","recursion recursive base case factorial khud bulana method",
+E("java","Recursion in Java","recursion recursive base case factorial khud bulana method",
 "Recursion mein method khud ko bulata hai. Base case rukne ki jagah hai, warna StackOverflowError aayega. Factorial aur Fibonacci is ki classic misaalein hain. Har call stack par jagah leti hai, is liye bohat gehri recursion se bacho.",
 "Recursion is a method calling itself, with a base case to stop.",
 `public class Main {
@@ -2872,7 +2938,7 @@ E("java","Recursion Java mein","recursion recursive base case factorial khud bul
 "5 ka factorial = 120",
 "Base case pehle likho — recursion ki hifazat yahi hai.");
 
-E("java","Multithreading ki Basics","multithreading thread runnable parallel ek saath kaam start run",
+E("java","Multithreading Basics","multithreading thread runnable parallel ek saath kaam start run",
 "Thread program ke andar ek alag raasta hai jo doosre kaam ke saath saath chal sakta hai — jaise download ke saath screen bhi chalti rahe. Runnable interface implement karke run() mein kaam likho aur start() se chalao. start() ki jagah run() bulana aam ghalti hai, us se naya thread nahi banta.",
 "A thread runs work in parallel. Implement Runnable and call start(), not run().",
 `class Kaam implements Runnable {
@@ -2893,7 +2959,7 @@ public class Main {
 "Main thread chal raha hai\nThread ka kaam 1\nThread ka kaam 2\nThread ka kaam 3",
 "Threadon ki tartib har dafa thodi alag ho sakti hai — ye aam baat hai.");
 
-E("java","Enum Java mein","enum enumeration constants days fixed values switch",
+E("java","Enum in Java","enum enumeration constants days fixed values switch",
 "Enum fix naamon ki list hai, jaise haftay ke din ya order ki halat. Code mein 1, 2 ki jagah MONDAY, TUESDAY likhna saaf aur mehfooz hai — ghalat value ja hi nahi sakti. Switch ke saath enum bohat acha chalta hai.",
 "An enum names a fixed set of values, safer than plain numbers.",
 `enum Day { MONDAY, TUESDAY, WEDNESDAY }
@@ -2911,7 +2977,7 @@ public class Main {
 "Aaj Wednesday hai",
 "Enum ke naam bare harfon mein likhna Java ki riwayat hai.");
 
-E("java","Lambda Expression Java mein","lambda expression functional interface arrow short method stream",
+E("java","Lambda Expressions in Java","lambda expression functional interface arrow short method stream",
 "Lambda ek chhota sa baghair naam wala method hai: (a, b) -> a + b. Ye functional interface ke saath chalta hai jis mein sirf ek abstract method ho. List ko sort karna ya filter karna lambda se ek line ka kaam ban jata hai.",
 "A lambda is a short anonymous method: (a, b) -> a + b.",
 `import java.util.ArrayList;
@@ -2929,7 +2995,7 @@ public class Main {
 "Bare se chhota: [90, 85, 70]\n90 85 70",
 "(a, b) -> a - b chhote se bara, aur b - a bare se chhota sort karta hai.");
 
-E("java","Program: Factorial, Prime aur Fibonacci","factorial prime fibonacci program exam series check java",
+E("java","Program: Factorial, Prime Numbers and Fibonacci","factorial prime fibonacci program exam series check java",
 "Ye teen program har Java exam mein aate hain. Factorial loop se zarb, prime remainder check se, aur Fibonacci pichhle do numbers ke jama se banta hai. Teeno ko haath se likh kar practice karo, output khud andaza lagao.",
 "Factorial multiplies down, prime checks remainders, Fibonacci adds previous two.",
 `public class Main {
@@ -2955,7 +3021,7 @@ E("java","Program: Factorial, Prime aur Fibonacci","factorial prime fibonacci pr
 "5 ka factorial = 120\n7 prime hai? true\n0 1 1 2 3 5 8",
 "fact ko 1 se shuru karo, 0 se karoge to jawab hamesha 0 aayega.");
 
-E("java","Program: Palindrome, Reverse aur Armstrong","palindrome reverse armstrong program digits ulta check java",
+E("java","Program: Palindrome, Reversal and Armstrong Numbers","palindrome reverse armstrong program digits ulta check java",
 "Digits nikalne ki jodi yaad rakho: n % 10 akhri digit, n / 10 akhri digit hatana. Number ulta karke asal se muqabla karo to palindrome, digits ke cube jama karo to Armstrong check hota hai. String ulta karna ho to StringBuilder ka reverse() hai.",
 "n % 10 and n / 10 extract digits for palindrome and Armstrong checks.",
 `public class Main {
@@ -2976,7 +3042,7 @@ E("java","Program: Palindrome, Reverse aur Armstrong","palindrome reverse armstr
 "Reverse: 121\nPalindrome hai? true\nmadam ulta: madam",
 "Asal number pehle bacha lo, loop mein n khatam ho jata hai.");
 
-E("java","Program: Sorting aur Searching","sorting searching arrays sort binarysearch bubble linear program java",
+E("java","Program: Sorting and Searching","sorting searching arrays sort binarysearch bubble linear program java",
 "Java mein Arrays.sort() ek line mein sort kar deta hai aur Arrays.binarySearch() sorted array mein tez dhoondhta hai. Lekin exam ke liye bubble sort aur linear search haath se likhna bhi seekho — concept wahi se banta hai.",
 "Arrays.sort sorts, Arrays.binarySearch finds in a sorted array.",
 `import java.util.Arrays;
@@ -2993,7 +3059,7 @@ public class Main {
 "[10, 20, 30, 40, 50]\n40 index 3 par hai",
 "binarySearch sirf sorted array par sahi jawab deta hai — pehle sort lazmi hai.");
 
-E("java","Program: Star Pattern aur Calculator","pattern star triangle calculator program nested loop switch java",
+E("java","Program: Star Patterns and Calculator","pattern star triangle calculator program nested loop switch java",
 "Star pattern nested loop se banta hai: bahir qatarein, andar sitare. Calculator switch se operation chunta hai. Dono program loop aur shart ki mili juli practice hain aur assignment mein aksar diye jate hain.",
 "Patterns use nested loops; a calculator uses switch to pick the operation.",
 `public class Main {
@@ -3018,7 +3084,7 @@ E("java","Program: Star Pattern aur Calculator","pattern star triangle calculato
 "Andar wale loop ki hadd i rakhne se har qatar mein ek sitara barhta hai.");
 
 /* ---------------- HTML mazeed topics ---------------- */
-E("html","Attributes kya hote hain?","attributes href src alt title id class style extra maloomat tag",
+E("html","What Are Attributes?","attributes href src alt title id class style extra maloomat tag",
 "Attribute tag ko extra maloomat deta hai: link mein href pata batata hai, image mein src photo ka pata aur alt backup text. Attribute hamesha khulne wale tag mein naam='value' ki shakal mein likhte hain. id ek khaas naam, class group ka naam aur title mouse le jane par chhota note dikhata hai.",
 "Attributes give tags extra information, written as name='value' in the opening tag.",
 `<a href="https://www.google.com" title="Google kholein">Google</a>
@@ -3040,7 +3106,7 @@ E("html","Text Formatting Tags","text formatting bold strong italic em underline
 "Mota, terha, highlight, neeche-upar wale harf aur kati hui qeemat nazar aayegi — bilkul asal website jaisa text.",
 "Rang aur size CSS se badlo, formatting tag sirf matlab ke liye rakho.");
 
-E("html","Head, Meta Tags aur SEO Basics","head meta charset viewport seo title description google search",
+E("html","Head, Meta Tags and SEO Basics","head meta charset viewport seo title description google search",
 "head mein woh maloomat hoti hai jo page par dikhti nahi lekin browser aur Google ke liye zaroori hai. charset alfaz sahi dikhata hai, viewport mobile par page sahi size rakhta hai, aur description woh line hai jo Google search mein title ke neeche aati hai. Ye teen meta tag har page mein lazmi samjho.",
 "Meta tags guide browsers and Google: charset, viewport for mobile, description for search.",
 `<!DOCTYPE html>
@@ -3058,7 +3124,7 @@ E("html","Head, Meta Tags aur SEO Basics","head meta charset viewport seo title 
 "Page mobile par sahi size mein khulega aur Google search mein title ke neeche description nazar aayegi.",
 "viewport wala meta na ho to mobile par page bohat chhota dikhta hai.");
 
-E("html","Links Advance (Anchor, Email, Phone)","links anchor internal jump mailto tel download target blank rel",
+E("html","Advanced Links (Anchor, Email, Phone)","links anchor internal jump mailto tel download target blank rel",
 "Link sirf doosri website ka nahi hota: #id se page ke andar kisi hisse par jump, mailto: se email app, tel: se phone call, aur download se file download hoti hai. Nayi tab ke liye target='_blank' ke saath rel='noopener' lagana mehfooz tareeqa hai.",
 "Links can jump inside the page (#id), open email (mailto:), call (tel:) or download files.",
 `<a href="#topics">Topics par jayein</a>
@@ -3071,7 +3137,7 @@ E("html","Links Advance (Anchor, Email, Phone)","links anchor internal jump mail
 "Har link apna kaam karega: jump, email, call, download aur nayi tab.",
 "Anchor ke liye jis jagah jana hai use id do aur link mein # ke saath wohi id likho.");
 
-E("html","Images Advance (Figure aur Responsive)","images figure figcaption responsive srcset loading lazy alt photo size",
+E("html","Advanced Images (Figure and Responsive)","images figure figcaption responsive srcset loading lazy alt photo size",
 "figure photo ko us ke caption (figcaption) ke saath jodta hai. loading='lazy' se photo tab load hoti hai jab screen par aane wali ho — page tez khulta hai. width aur height dene se page hilta nahi. alt text hamesha likho, photo na khule to wohi kaam aata hai.",
 "figure groups an image with its caption. loading=lazy speeds up the page.",
 `<figure>
@@ -3110,7 +3176,7 @@ E("html","Form Input Types (Checkbox, Radio, Select)","form input types checkbox
 "Checkbox, radio button, dropdown, date picker aur bara message box nazar aayega.",
 "Radio buttons ka name ek jaisa rakho, tabhi ek chunne par doosra khud band hoga.");
 
-E("html","Form Validation aur GET vs POST","form validation required pattern min max get post method action submit check",
+E("html","Form Validation and GET vs POST","form validation required pattern min max get post method action submit check",
 "required wala khana khaali nahi chhoda ja sakta, type='email' ghalat email rokta hai, aur min/max number ki hadd lagate hain — ye sab browser khud check karta hai. GET mein data URL mein dikhta hai (search ke liye), POST mein chhupa rehta hai (password ke liye). action batata hai data kahan jayega.",
 "required and type=email validate in the browser. GET shows data in URL, POST hides it.",
 `<form action="/submit" method="post">
@@ -3129,7 +3195,7 @@ E("html","Form Validation aur GET vs POST","form validation required pattern min
 "Khaali khana ya ghalat email par browser khud rok kar message dega.",
 "Password wale form mein hamesha POST use karo, GET mein password URL mein dikh jayega.");
 
-E("html","Table Advance (thead, colspan, rowspan)","table advance thead tbody tfoot colspan rowspan caption header footer cell merge",
+E("html","Advanced Tables (thead, colspan, rowspan)","table advance thead tbody tfoot colspan rowspan caption header footer cell merge",
 "Bari table ko thead (heading), tbody (asal data) aur tfoot (total) mein baantte hain. colspan khanon ko aaray mein jodta hai aur rowspan kharay mein. caption table ka title hai. Time table aur result sheet mein yehi cheezein kaam aati hain.",
 "thead/tbody/tfoot organize tables. colspan and rowspan merge cells.",
 `<table border="1">
@@ -3148,7 +3214,7 @@ E("html","Table Advance (thead, colspan, rowspan)","table advance thead tbody tf
 "Title ke saath saaf table bane gi jis ki pehli qatar mein Student do khanon par phaila hoga.",
 "colspan jitna bara, us qatar mein khane utne kam likhne padte hain.");
 
-E("html","Nested List aur Definition List","nested list definition dl dt dd menu andar list terms",
+E("html","Nested Lists and Definition Lists","nested list definition dl dt dd menu andar list terms",
 "List ke andar list ko nested list kehte hain — menu aur syllabus is se banta hai. Definition list (dl) mein dt lafz aur dd us ki tareef hoti hai, jaise dictionary. Dono se maloomat tartib se dikhti hai.",
 "Nested lists put a list inside a list. dl/dt/dd make definition lists.",
 `<ul>
@@ -3180,7 +3246,7 @@ E("html","Block vs Inline Elements","block inline elements div span p a img line
 "Paragraph aur div alag lines par, span aur link usi line ke andar nazar aayenge.",
 "Inline cheez ko center karna ho to parent par text-align: center lagao.");
 
-E("html","iframe (YouTube aur Map Lagana)","iframe embed youtube video map google dusri website page andar",
+E("html","iframe (Embedding YouTube and Maps)","iframe embed youtube video map google dusri website page andar",
 "iframe doosri website ko apne page ke andar dikhata hai — YouTube video aur Google Map is ki sab se aam misaal hain. YouTube par Share > Embed se code mil jata hai. width/height se size set karo aur title attribute lazmi likho taake screen reader samajh sake.",
 "An iframe embeds another page inside yours, like a YouTube video or a map.",
 `<iframe width="560" height="315"
@@ -3190,7 +3256,7 @@ E("html","iframe (YouTube aur Map Lagana)","iframe embed youtube video map googl
 "Page ke andar YouTube video player nazar aayega jo wahin chalega.",
 "VIDEO_ID ki jagah asal video ki id lagao jo YouTube ke link mein hoti hai.");
 
-E("html","Details, Summary, Progress aur Meter","details summary progress meter faq khulne wala sawal jawab bar",
+E("html","Details, Summary, Progress and Meter","details summary progress meter faq khulne wala sawal jawab bar",
 "details aur summary se baghair JavaScript ke khulne-band hone wala hissa banta hai — FAQ ke liye perfect. progress kaam ki peshraft dikhata hai, jaise course kitna mukammal hua. meter kisi hadd ke andar value dikhata hai, jaise marks ya battery.",
 "details/summary make expandable sections without JavaScript. progress shows completion.",
 `<details>
@@ -3206,7 +3272,7 @@ E("html","Details, Summary, Progress aur Meter","details summary progress meter 
 "Sawal par click karne se jawab khulega, aur neeche progress bar nazar aayenge.",
 "summary woh line hai jo hamesha dikhti hai, baqi click par khulta hai.");
 
-E("html","Canvas aur SVG ki Basics","canvas svg drawing graphics shape circle javascript drawing board",
+E("html","Canvas and SVG Basics","canvas svg drawing graphics shape circle javascript drawing board",
 "Canvas JavaScript se drawing karne ka board hai — game aur chart is se bante hain. SVG code se bani tasveer hai jo kitni bhi bari karo, saaf rehti hai — logo aur icon ke liye best. Dono graphics ke do alag tareeqe hain.",
 "Canvas draws with JavaScript. SVG is code-based graphics that stay sharp at any size.",
 `<svg width="120" height="120">
@@ -3223,7 +3289,7 @@ E("html","Canvas aur SVG ki Basics","canvas svg drawing graphics shape circle ja
 "Hara gola jis par MA likha hoga, aur neeche gehra neela rectangle nazar aayega.",
 "Logo ke liye SVG, game/drawing ke liye Canvas — yehi usool hai.");
 
-E("html","Favicon, CSS aur JS File Jodna","favicon link stylesheet script src file jodna external css js head",
+E("html","Favicon, Linking CSS and JS Files","favicon link stylesheet script src file jodna external css js head",
 "Asal website mein CSS aur JavaScript alag files mein hote hain. link tag se CSS file, script src se JS file judti hai. Favicon woh chhoti tasveer hai jo browser tab par dikhti hai. Script ko body ke end par ya defer ke saath lagao taake page pehle dikh jaye.",
 "link connects CSS files, script src connects JS files, favicon is the tab icon.",
 `<head>
@@ -3235,7 +3301,7 @@ E("html","Favicon, CSS aur JS File Jodna","favicon link stylesheet script src fi
 "Tab par chhota icon aayega, style.css ka design lagega aur app.js page ke baad chalegi.",
 "defer lagane se JavaScript page load hone ke baad chalti hai — page sust nahi hota.");
 
-E("html","Accessibility aur Achi HTML Aadatein","accessibility aria alt label semantic screen reader achi aadatein professional",
+E("html","Accessibility and Good HTML Habits","accessibility aria alt label semantic screen reader achi aadatein professional",
 "Accessibility ka matlab hai website har kisi ke liye kaam kare, un ke liye bhi jo screen reader use karte hain. Photo par alt, form par label, sahi heading tartib (h1 phir h2) aur matlab wale tag — ye chhoti aadatein professional aur aam code ka farq hain. Google bhi aisi website ko pasand karta hai.",
 "Accessibility: alt text, labels, correct heading order and semantic tags for everyone.",
 `<header><h1>MA Codes</h1></header>
@@ -3252,7 +3318,7 @@ E("html","Accessibility aur Achi HTML Aadatein","accessibility aria alt label se
 "Label par click karne se khana khud select ho jata hai — mobile par ye bohat kaam ka hai.");
 
 /* ---------------- CSS mazeed topics ---------------- */
-E("web","CSS Colors aur Units","css colors units px em rem percent vh vw rgb hex hsl rang size",
+E("web","CSS Colors and Units","css colors units px em rem percent vh vw rgb hex hsl rang size",
 "Rang naam se (red), hex code se (#0a6b4f) ya rgb() se de sakte hain. Size ki units: px fix size, % parent ka hissa, rem root font ke hisaab se, aur vh/vw screen ki unchai/chaurai ka hissa. Responsive design mein rem aur % sab se zyada kaam aate hain.",
 "Colors: names, hex, rgb. Units: px fixed, % relative, rem font-based, vh/vw screen-based.",
 `<style>
@@ -3274,7 +3340,7 @@ E("web","CSS Colors aur Units","css colors units px em rem percent vh vw rgb hex
 "Hara dabba screen ki aadhi chauraai par, andar saaf safed text nazar aayega.",
 "Font size ke liye rem use karo — user ki setting ke saath khud adjust ho jata hai.");
 
-E("web","Fonts aur Text Styling","css fonts text styling font family size weight line height letter spacing align decoration",
+E("web","Fonts and Text Styling","css fonts text styling font family size weight line height letter spacing align decoration",
 "Text ki shakal font-family se, motaai font-weight se, lines ka faasla line-height se aur harfon ka faasla letter-spacing se banta hai. text-align center/left/right, text-decoration underline hatana ya lagana, aur text-transform bare/chhote harf karta hai. Google Fonts se khoobsurat font muft mil jata hai.",
 "Style text with font-family, weight, line-height, spacing and alignment.",
 `<style>
@@ -3297,7 +3363,7 @@ E("web","Fonts aur Text Styling","css fonts text styling font family size weight
 "Bara mota title beech mein aur paragraph saaf faasle ke saath nazar aayega.",
 "line-height 1.6 se 1.8 rakhne se paragraph parhna bohat asaan ho jata hai.");
 
-E("web","Background Image aur Gradient","css background image gradient cover position repeat rang milana hero",
+E("web","Background Images and Gradients","css background image gradient cover position repeat rang milana hero",
 "background-image se photo peeche lagti hai, background-size: cover poori jagah bhar deta hai baghair bigade. Gradient do rangon ko aahista milata hai — hero section aur button par bohat khoobsurat lagta hai. Photo par text parhna ho to gehra overlay jod do.",
 "background-size: cover fills the area. Gradients blend two colors smoothly.",
 `<style>
@@ -3317,7 +3383,7 @@ E("web","Background Image aur Gradient","css background image gradient cover pos
 "Gehre neele se hare rang mein milta hua hero section safed text ke saath nazar aayega.",
 "Gradient ke rang paas paas ke rakho, zyada farq aankh ko chubhta hai.");
 
-E("web","Border, Shadow aur Outline","css border shadow box shadow outline radius gol kinare saya",
+E("web","Borders, Shadows and Outlines","css border shadow box shadow outline radius gol kinare saya",
 "border lakeer hai, border-radius kinare gol karta hai, aur box-shadow dabbe ke neeche saya de kar use utha hua mehsoos karata hai. Card design ki jaan yehi teen cheezein hain. Outline focus par dikhti hai — use hatana accessibility ke liye bura hai.",
 "border, border-radius and box-shadow make cards look lifted and polished.",
 `<style>
@@ -3337,7 +3403,7 @@ E("web","Border, Shadow aur Outline","css border shadow box shadow outline radiu
 "Gol kinaron wala safed card halke saye ke saath utha hua nazar aayega.",
 "Saya halka rakho — gehra saya design ko purana bana deta hai.");
 
-E("web","Display aur Visibility","css display block inline inline block none visibility overflow chhupana dikhana",
+E("web","Display and Visibility","css display block inline inline block none visibility overflow chhupana dikhana",
 "display batata hai cheez kaise dikhegi: block poori line, inline line ke andar, inline-block dono ka mix, aur none bilkul ghayab. visibility: hidden jagah rakhta hai lekin dikhata nahi. overflow batata hai ke andar ki cheez bahir nikle to kya ho — chhupao, scroll do ya dikhao.",
 "display controls layout: block, inline, inline-block, none. visibility hides but keeps space.",
 `<style>
@@ -3359,7 +3425,7 @@ E("web","Display aur Visibility","css display block inline inline block none vis
 "Teen gol tag ek line mein nazar aayenge, chhupa paragraph ghayab hoga.",
 "Menu kholna-band karna display none/block se hota hai — JavaScript isay badalti hai.");
 
-E("web","Position aur z-index","css position relative absolute fixed sticky z index chipkana upar neeche",
+E("web","Position and z-index","css position relative absolute fixed sticky z index chipkana upar neeche",
 "Position cheez ko us ki jagah se hatane ka tareeqa hai: relative apni jagah se thoda, absolute qareebi parent ke hisaab se kahin bhi, fixed screen par chipka hua (header), aur sticky scroll par chipak jane wala. z-index batata hai konsi cheez upar dikhegi — bara number upar.",
 "position: relative, absolute, fixed, sticky. z-index controls stacking order.",
 `<style>
@@ -3397,7 +3463,7 @@ E("web","Position aur z-index","css position relative absolute fixed sticky z in
 "Card ke upar dayein kone par Naya wala badge chipka nazar aayega.",
 "absolute wali cheez ke parent par position: relative lazmi lagao.");
 
-E("web","Hover, Transition aur Transform","css hover transition transform scale rotate move effect button",
+E("web","Hover, Transitions and Transforms","css hover transition transform scale rotate move effect button",
 "Hover matlab mouse le jane par shakal badalna. Transition is tabdeeli ko aahista aur naram banata hai, aur transform cheez ko bara (scale), ghumata (rotate) ya sarkata (translate) hai. Button aur card par halka sa hover effect website ko zinda mehsoos karata hai.",
 "Hover changes style on mouse-over; transition smooths it; transform moves/scales.",
 `<style>
@@ -3442,7 +3508,7 @@ E("web","CSS Animation (keyframes)","css animation keyframes harkat ghumna loadi
 "Hara kinara wala gola musalsal ghumta nazar aayega — bilkul loading spinner jaisa.",
 "infinite ka matlab hai animation kabhi nahi rukegi. Ginti dene se utni dafa chalegi.");
 
-E("web","Pseudo Classes aur Pseudo Elements","css pseudo class hover focus nth child first child before after element",
+E("web","Pseudo-Classes and Pseudo-Elements","css pseudo class hover focus nth child first child before after element",
 "Pseudo class khaas halat par design lagati hai: :hover mouse par, :focus click/likhne par, :nth-child(2) doosri cheez par. Pseudo element ::before aur ::after cheez ke pehle/baad mein sajawat jodte hain baghair HTML badle. Form ke khane par focus wala rang isi se aata hai.",
 "Pseudo classes style states like :hover and :focus. ::before/::after add decoration.",
 `<style>
@@ -3466,7 +3532,7 @@ E("web","Pseudo Classes aur Pseudo Elements","css pseudo class hover focus nth c
 "Khane par click karne se kinara hara ho jayega, pehli list item moti aur Note khud jud jayega.",
 "::before mein content lazmi hai, khaali ho to content: '' likho.");
 
-E("web","CSS Variables, calc aur clamp","css variables var root calc clamp custom properties rang ek jagah",
+E("web","CSS Variables, calc and clamp","css variables var root calc clamp custom properties rang ek jagah",
 "CSS variable mein rang ya size ek jagah rakh kar har jagah var(--naam) se use karte hain — badalna ho to sirf ek jagah badlo, poori website badal jati hai. calc() hisaab karke size deta hai aur clamp() size ko hadd ke andar rakhta hai — responsive font ke liye best.",
 "CSS variables store values once: --accent and var(--accent). clamp keeps sizes in range.",
 `<style>
@@ -3493,7 +3559,7 @@ E("web","CSS Variables, calc aur clamp","css variables var root calc clamp custo
 "Title screen ke hisaab se chhota-bara hoga lekin hadd se bahir nahi jayega, button poori chauraai lega.",
 "Dark mode bhi variables se banta hai — sirf variable ki values badal do.");
 
-E("web","Specificity, Cascade aur Combinators","css specificity cascade combinators descendant child sibling important konsa rule jeetega",
+E("web","Specificity, Cascade and Combinators","css specificity cascade combinators descendant child sibling important konsa rule jeetega",
 "Jab do rules ek hi cheez par lagein to zyada khaas (specific) rule jeet-ta hai: id class se, class tag se zyada taqatwar hai. Combinator rishte batate hain: div p matlab div ke andar ke paragraph, div > p sirf seedhe bachay. !important sab par bhari hai lekin use kam se kam karo.",
 "More specific rules win: id beats class beats tag. Combinators select by relationship.",
 `<style>
@@ -3512,7 +3578,7 @@ E("web","Specificity, Cascade aur Combinators","css specificity cascade combinat
 "Pehla paragraph gehra neela, card ka title hara aur paragraph bara nazar aayega.",
 "Design na lage to pehle specificity check karo — aksar doosra rule jeet raha hota hai.");
 
-E("web","Button, Card aur Navbar Design","css button card navbar design practical project menu header banana",
+E("web","Button, Card and Navbar Design","css button card navbar design practical project menu header banana",
 "Asal website ke teen bunyaadi hisse: upar navbar (logo aur menu), beech mein cards, aur har jagah button. Navbar flexbox se, card padding-shadow-radius se, aur button rang-padding-hover se banta hai. Ye teen bana lo to koi bhi page design kar sakte ho.",
 "Navbar with flexbox, cards with padding and shadow, buttons with hover — the core trio.",
 `<style>
@@ -3542,7 +3608,7 @@ E("web","Button, Card aur Navbar Design","css button card navbar design practica
 "Upar gehra navbar logo aur menu ke saath, neeche teen saaf cards nazar aayenge.",
 "space-between logo ko bayein aur menu ko dayein dhakel deta hai.");
 
-E("web","Media Queries Advance aur Mobile-First","css media queries breakpoints mobile first responsive tablet desktop screen size",
+E("web","Advanced Media Queries and Mobile-First","css media queries breakpoints mobile first responsive tablet desktop screen size",
 "Mobile-first ka matlab hai pehle chhoti screen ka design, phir min-width media query se bari screen par izafa. Aam breakpoints: 600px mobile, 900px tablet, 1200px desktop. Is tareeqe se mobile par page tez aur saaf rehta hai, jo aaj kal zyada tar visitors hain.",
 "Mobile-first: design small screens first, then add min-width queries for larger ones.",
 `<style>
@@ -3562,7 +3628,7 @@ E("web","Media Queries Advance aur Mobile-First","css media queries breakpoints 
 "Browser ki window chhoti-bari karke dekho — layout khud badalta nazar aayega.");
 
 /* ---------------- JavaScript mazeed topics ---------------- */
-E("web","JS Data Types, typeof aur == vs ===","javascript data types typeof equality strict double triple equal farq null undefined",
+E("web","JS Data Types, typeof and == vs ===","javascript data types typeof equality strict double triple equal farq null undefined",
 "JavaScript ki types hain: number, string, boolean, null (khaali), undefined (value nahi di), object aur array. typeof se type pata chalti hai. == type badal kar muqabla karta hai is liye 5 == '5' true hai, lekin === type samet check karta hai is liye false. Hamesha === use karo.",
 "typeof checks types. === compares value and type; == converts types first.",
 `<script>
@@ -3577,7 +3643,7 @@ E("web","JS Data Types, typeof aur == vs ===","javascript data types typeof equa
 "number\nstring\nboolean\ntrue\nfalse\nundefined",
 "=== istemal karna professional aadat hai — ajeeb surprises se bachata hai.");
 
-E("web","JS Operators aur Conditions","javascript operators conditions if else switch ternary logical and or not",
+E("web","JS Operators and Conditions","javascript operators conditions if else switch ternary logical and or not",
 "JavaScript mein shartein if/else-if/else se, kai jawab switch se, aur chhota faisla ternary se hota hai. && dono shartein, || koi ek, aur ! ulta karta hai. 0, khaali string, null aur undefined False mane jate hain, baqi sab True.",
 "Conditions: if-else, switch, ternary. Logic: && || !. Empty values are falsy.",
 `<script>
@@ -3612,7 +3678,7 @@ E("web","JS Loops (for, while, for-of)","javascript loops for while for of for i
 "aam\nkela\nseb\nNumber 1\nNumber 2\nNumber 3\nname = Ali\nmarks = 88",
 "List ke liye for-of, object ke liye for-in — ye jodi yaad kar lo.");
 
-E("web","JS Strings aur Template Literals","javascript strings template literals backtick methods slice includes split upper text",
+E("web","JS Strings and Template Literals","javascript strings template literals backtick methods slice includes split upper text",
 "Template literal backtick mein likhte hain aur value ${} ke andar dalte hain — message banana bohat asaan ho jata hai. String methods: toUpperCase, includes (hai ya nahi), slice (hissa), split (todna), replace (badalna) aur trim (kinare saaf).",
 "Template literals use backticks and ${} for values. Methods: includes, slice, split.",
 `<script>
@@ -3649,7 +3715,7 @@ E("web","JS Objects","javascript objects properties methods keys values destruct
 "Ali\nAli ke marks 88\nAli 88\n['name', 'marks', 'city', 'intro']",
 "Method ke andar this usi object ko kehta hai jis par method bulaaya gaya.");
 
-E("web","JS Arrays Advance (map, filter, reduce)","javascript arrays advance map filter reduce find sort destructuring spread methods",
+E("web","Advanced JS Arrays (map, filter, reduce)","javascript arrays advance map filter reduce find sort destructuring spread methods",
 "Array ke taqatwar methods: map har cheez badal kar nayi list, filter shart wali cheezein, reduce tamam ko ek value mein jodna, find pehli milti cheez, aur sort tartib. Spread ... list ko phaila deta hai aur destructuring values alag nikalti hai. Ye modern JavaScript ki pehchan hain.",
 "map transforms, filter selects, reduce combines, find locates. Spread copies lists.",
 `<script>
@@ -3668,7 +3734,7 @@ E("web","JS Arrays Advance (map, filter, reduce)","javascript arrays advance map
 "[140, 170, 180, 120]\n[70, 85, 90]\nTotal: 305\n70 85\n[70, 85, 90, 60, 75]",
 "sort() numbers ko alfaz samajh kar sort karta hai — numbers ke liye sort((a,b) => a-b) likho.");
 
-E("web","DOM Advance (querySelector, classList)","javascript dom queryselector createelement appendchild classlist style attribute badalna text element",
+E("web","Advanced DOM (querySelector, classList)","javascript dom queryselector createelement appendchild classlist style attribute badalna text element",
 "querySelector CSS wale selector se cheez pakadta hai aur querySelectorAll tamam. createElement se nayi cheez banti hai aur appendChild se page mein judti hai. classList se class jodna-hatana-toggle karna asaan hai — dark mode aur menu isi se bante hain.",
 "querySelector grabs elements, createElement makes new ones, classList toggles classes.",
 `<ul id="list"></ul>
@@ -3686,7 +3752,7 @@ E("web","DOM Advance (querySelector, classList)","javascript dom queryselector c
 "Har click par list mein ek naya student jud jayega, baghair page refresh kiye.",
 "querySelector mein # id ke liye aur . class ke liye — bilkul CSS ki tarah.");
 
-E("web","Events Advance (input, submit, keyboard)","javascript events input submit change keyboard keydown preventdefault form mouse",
+E("web","Advanced Events (input, submit, keyboard)","javascript events input submit change keyboard keydown preventdefault form mouse",
 "Click ke ilawa events: input likhte waqt, change badalne par, submit form bhejne par, keydown button dabane par. preventDefault() browser ka default kaam rokta hai, jaise form par page refresh. Event object batata hai kya hua — konsi key dabi, kahan click hua.",
 "Events: input, change, submit, keydown. preventDefault stops the browser default.",
 `<input id="nameBox" type="text" placeholder="Naam likhein">
@@ -3705,7 +3771,7 @@ E("web","Events Advance (input, submit, keyboard)","javascript events input subm
 "Likhne ke saath saath neeche salaam wala message badalta rahega.",
 "event.target woh cheez hai jis par event hua — us ki value wahin se milti hai.");
 
-E("web","Form Validation JavaScript se","javascript form validation check email password khaali rokna submit",
+E("web","Form Validation with JavaScript","javascript form validation check email password khaali rokna submit",
 "Form bhejne se pehle JavaScript se check kar sakte hain: khana khaali to nahi, email mein @ hai ya nahi, password chhota to nahi. Ghalti ho to preventDefault se form roko aur saaf message dikhao. HTML validation ke saath ye doosri hifazat hai.",
 "Validate forms with JavaScript: check empty fields, email format, password length.",
 `<form id="signup">
@@ -3727,7 +3793,7 @@ E("web","Form Validation JavaScript se","javascript form validation check email 
 "Ghalat email par form ruk jayega aur laal message nazar aayega, sahi par aage barhega.",
 "Asal hifazat server par bhi lazmi hai — browser wali validation sirf user ki asani ke liye hai.");
 
-E("web","Timers, Date aur Math","javascript settimeout setinterval date math random time ghari rukna repeat",
+E("web","Timers, Date and Math","javascript settimeout setinterval date math random time ghari rukna repeat",
 "setTimeout kaam ko der se chalata hai, setInterval baar baar chalata hai — ghari aur slider isi se bante hain. Date se aaj ki tareekh aur waqt milta hai. Math mein random, round, floor, max/min jaise tayyar hisaab hain.",
 "setTimeout delays, setInterval repeats. Date gives time, Math gives calculations.",
 `<script>
@@ -3746,7 +3812,7 @@ E("web","Timers, Date aur Math","javascript settimeout setinterval date math ran
 "Shuru\nSaal: (maujooda saal)\n5\n25\nDice 1 se 6 ke darmiyan aayega\n2 second baad ye aaya",
 "setInterval ko rokna ho to clearInterval use karo, warna chalta rahega.");
 
-E("web","JSON kya hai?","json javascript object notation data parse stringify api format text",
+E("web","What Is JSON?","json javascript object notation data parse stringify api format text",
 "JSON data ko text ki shakal mein bhejne ka tareeqa hai — tamam websites aur apps isi mein baat karti hain. JSON.stringify object ko text banata hai aur JSON.parse text ko wapas object. Shakal JavaScript object jaisi hai lekin chabiyan hamesha quotes mein hoti hain.",
 "JSON is text data format. stringify makes text, parse makes objects again.",
 `<script>
@@ -3759,7 +3825,7 @@ E("web","JSON kya hai?","json javascript object notation data parse stringify ap
 '{"name":"Ali","marks":88}\nAli 88',
 "JSON mein function nahi ja sakta, sirf data jata hai — naam, number, list, object.");
 
-E("web","Fetch API aur Async/Await","javascript fetch api async await promise server data lena internet request",
+E("web","Fetch API and Async/Await","javascript fetch api async await promise server data lena internet request",
 "Fetch se internet se data mangwate hain, jaise mausam ya products. Data aane mein waqt lagta hai is liye async/await use hota hai: await ka matlab hai ruk kar jawab ka intezaar karo, lekin page phansa nahi rehta. try-catch se internet na ho to message dikha sakte hain.",
 "fetch gets data from the internet. async/await waits without freezing the page.",
 `<script>
@@ -3778,7 +3844,7 @@ E("web","Fetch API aur Async/Await","javascript fetch api async await promise se
 "Naam: Leanne Graham\nEmail: Sincere@april.biz",
 "await sirf async function ke andar chal sakta hai — ye jodi yaad rakho.");
 
-E("web","Promise kya hota hai?","javascript promise then catch async intezaar jawab pending resolved rejected",
+E("web","What Is a Promise?","javascript promise then catch async intezaar jawab pending resolved rejected",
 "Promise ek waada hai ke jawab baad mein milega — ya kamyabi (resolved) ya nakami (rejected). then kamyabi par aur catch nakami par chalta hai. Fetch bhi promise hi deta hai. Async/await isi promise ko saaf tareeqe se likhne ka andaaz hai.",
 "A promise represents a future answer: then for success, catch for failure.",
 `<script>
@@ -3812,7 +3878,7 @@ E("web","Error Handling (try, catch)","javascript error handling try catch final
 "Vote de sakte hain\nError: Umar manfi nahi ho sakti",
 "error.message mein wohi text milta hai jo throw mein likha tha.");
 
-E("web","Classes aur Inheritance JavaScript mein","javascript classes oop constructor extends inheritance super object banana",
+E("web","Classes and Inheritance in JavaScript","javascript classes oop constructor extends inheritance super object banana",
 "JavaScript mein class se object bante hain, constructor shuruaati values set karta hai. extends se child class parent ki cheezein leti hai aur super() parent ka constructor bulata hai. Ye wohi OOP hai jo C++ aur Java mein seekha — soch ek hi hai, likhai thodi alag.",
 "Classes make objects; extends inherits; super calls the parent constructor.",
 `<script>
@@ -3833,7 +3899,7 @@ E("web","Classes aur Inheritance JavaScript mein","javascript classes oop constr
 "Mera naam Ali\nMarks: 88",
 "super() child constructor ki pehli line honi chahiye, warna error aayega.");
 
-E("web","Scope, Hoisting aur Closure","javascript scope hoisting closure let const var kahan tak zinda andar function",
+E("web","Scope, Hoisting and Closures","javascript scope hoisting closure let const var kahan tak zinda andar function",
 "Scope batata hai variable kahan tak zinda hai: let/const block ke andar, var function bhar mein. Hoisting mein function ki ghoshna upar uth jati hai is liye pehle bula sakte hain. Closure woh function hai jo apne bahir wale variable ko yaad rakhta hai — counter is ki classic misaal hai.",
 "Scope is where variables live. Closures remember outer variables.",
 `<script>
@@ -3874,7 +3940,7 @@ E("web","Mini Projects: Counter, Calculator, Dark Mode","javascript mini project
 "Dark mode ka raaz sirf ek class hai — CSS mein body.dark ke rang pehle se likh do.");
 
 /* ---------------- General ---------------- */
-E("general","Coding Shuru Kahan Se Karein? (Roadmap)","roadmap start shuru seekhna beginner pehle kya seekho career skill",
+E("general","Where to Start Coding (Roadmap)","roadmap start shuru seekhna beginner pehle kya seekho career skill",
 "Ghabrao mat, har programmer yahin se shuru karta hai. Tareeqa ye hai: pehle ek language pakdo (university ke liye C++ ya Python), us ki bunyaad mazboot karo — variables, loops, functions. Phir chhote program banao: calculator, table, number guess game. Us ke baad HTML/CSS/JavaScript seekho taake website bana sako. Roz thoda thoda, lekin roz — yehi asal raaz hai.",
 "Start with one language, master the basics, build small projects, then learn web development.",
 `Hafta 1-2 : Variables, if/else, loops
@@ -3885,7 +3951,7 @@ Us ke baad: Apni pehli website banao`,
 "6 hafton mein bunyaad pakki, phir website banana shuru. Roz 1 ghanta bhi kaafi hai agar roz ho.",
 "Video dekhna kaafi nahi — khud haath se code likho. Ghalti hogi, wahi asal seekhna hai.");
 
-E("general","Exam ki Tayyari Kaise Karein?","exam paper tayyari preparation test marks revision",
+E("general","How to Prepare for Exams","exam paper tayyari preparation test marks revision",
 "Coding ke exam mein teen cheezein aati hain: definition, output batana, aur program likhna. Tayyari ka tareeqa: har topic ki ek line ki definition yaad karo, phir us ka chhota program haath se likho. Output wale sawal ke liye code ko kagaz par line by line chalao (dry run) — value kaise badalti hai, likhte jao. Aakhri din naya topic mat uthao, purana dohrayo.",
 "Prepare definitions, practice programs by hand, and dry-run code line by line for output questions.",
 `1. Har topic ki 1 line definition
@@ -3896,7 +3962,7 @@ E("general","Exam ki Tayyari Kaise Karein?","exam paper tayyari preparation test
 "Ye chaar steps kar lo to paper ka zyada hissa cover ho jata hai.",
 "MA Codes mein topic par click karke definition, code aur output teeno ek saath mil jate hain — revision ke liye best hai.");
 
-E("general","Error Aaye To Kya Karein? (Debugging)","error debugging ghalti fix solve masla code nahi chal raha",
+E("general","What to Do When You Get an Error (Debugging)","error debugging ghalti fix solve masla code nahi chal raha",
 "Error aana buri baat nahi, ye computer ka tareeqa hai batane ka ke ghalti kahan hai. Pehle error ka message parho — woh line number bhi batata hai. Aam ghaltiyan: semicolon bhoolna, bracket band na karna, naam ki spelling, aur == ki jagah =. Ek waqt mein ek ghalti theek karo aur dobara chalao. Har programmer roz yahi karta hai.",
 "Read the error message, check that line, fix one thing at a time. Common: missing ; or }.",
 `Aam ghaltiyan checklist:
@@ -3910,7 +3976,7 @@ E("general","Error Aaye To Kya Karein? (Debugging)","error debugging ghalti fix 
 
 
 /* ---------------- General mazeed topics ---------------- */
-E("general","OOP ke Chaar Sutoon (Pillars)","oop pillars encapsulation inheritance polymorphism abstraction chaar usool viva interview",
+E("general","The Four Pillars of OOP","oop pillars encapsulation inheritance polymorphism abstraction chaar usool viva interview",
 "OOP ke chaar sutoon hain. Encapsulation: data chhupana aur getter/setter se rasai. Inheritance: parent class ki cheezein virasat mein lena. Polymorphism: ek naam kai roop, jaise har janwar ki apni awaz. Abstraction: sirf zaroori cheez dikhana, andar ki tafseel chhupana. Ye chaar lafz har OOP viva mein poochhe jate hain — har ek ki ek misaal yaad kar lo.",
 "The four OOP pillars: encapsulation, inheritance, polymorphism, abstraction.",
 `Encapsulation : Data private, rasai getter/setter se
@@ -3920,7 +3986,7 @@ Abstraction   : Car chalao, engine ki tafseel chhupi`,
 "Chaar sutoon aur har ek ki misaal — viva ke liye itna kaafi hai.",
 "Har sutoon ko asal zindagi ki misaal se jodo, jawab khud yaad rahega.");
 
-E("general","Data Structures ki Pehchan","data structures array linked list stack queue tree graph hash table dsa",
+E("general","Introduction to Data Structures","data structures array linked list stack queue tree graph hash table dsa",
 "Data structure data ko rakhne ka tareeqa hai. Array tartib se rakhta hai, linked list zanjeer ki tarah judi hoti hai, stack mein akhri cheez pehle nikalti hai (plates ki tarah), queue mein pehli cheez pehle (line ki tarah), tree darakht jaisa phaila hota hai aur hash table chabi se foran cheez deta hai. Sahi structure chunne se program tez ho jata hai.",
 "Data structures: array, linked list, stack, queue, tree, hash table.",
 `Array      : [10, 20, 30]  index se foran rasai
@@ -3931,7 +3997,7 @@ Hash Table : Chabi do, value foran lo`,
 "Har structure ka ek usool yaad kar lo, tafseel baad mein aati rahegi.",
 "Stack plates jaisa, queue bank ki line jaisi — misaal se kabhi nahi bhoologe.");
 
-E("general","Algorithm, Flowchart aur Pseudocode","algorithm flowchart pseudocode steps soch plan masla hal tareeqa",
+E("general","Algorithms, Flowcharts and Pseudocode","algorithm flowchart pseudocode steps soch plan masla hal tareeqa",
 "Algorithm masla hal karne ke steps hain, jaise chai banane ki tarkeeb. Pseudocode wohi steps aam alfaz mein code jaisi shakal mein, aur flowchart unhi steps ki tasveer hai — gol shuru/end, mustateel kaam, heera (diamond) faisla. Code likhne se pehle ye soch lene se ghaltiyan aadhi reh jati hain.",
 "An algorithm is step-by-step solution; pseudocode and flowcharts plan it first.",
 `Masla: Do numbers mein bara dhoondho
@@ -3945,7 +4011,7 @@ Pseudocode:
 "Steps pehle kagaz par, code baad mein — yehi professional tareeqa hai.",
 "Flowchart mein faisla hamesha heere (diamond) mein aur kaam mustateel mein likhte hain.");
 
-E("general","Git aur GitHub ki Basics","git github version control commit push pull repository code save share",
+E("general","Git and GitHub Basics","git github version control commit push pull repository code save share",
 "Git tumhare code ki tareekh rakhta hai — har tabdeeli save (commit) ho jati hai aur purani halat par wapas ja sakte ho. GitHub wohi code internet par rakhta hai taake duniya dekh sake aur mil kar kaam ho sake. Har programmer ke liye ye seekhna lazmi hai, aur portfolio bhi yahin banta hai.",
 "Git tracks code history; GitHub hosts it online for sharing and teamwork.",
 `git init                 # Naya project shuru
@@ -3956,7 +4022,7 @@ git pull                 # Taza code lao`,
 "Code GitHub par mehfooz ho jayega aur kahin se bhi mil sakega.",
 "Roz chhote commit karo aur saaf message likho — baad mein khud shukriya kahoge.");
 
-E("general","Compiler vs Interpreter aur VS Code Setup","compiler interpreter farq difference vs code setup editor chalana install",
+E("general","Compiler vs Interpreter and VS Code Setup","compiler interpreter farq difference vs code setup editor chalana install",
 "Compiler poore code ko pehle machine language mein badalta hai phir chalata hai — C++ aur Java aise hain, tez lekin ghalti par ruk jata hai. Interpreter line by line chalata hai — Python aur JavaScript aise hain, foran natija milta hai. VS Code muft editor hai jis mein tamam languages ke liye extension mil jate hain.",
 "A compiler translates all code first; an interpreter runs line by line.",
 `Compiler    : C++, Java    poora code pehle badlo, phir chalao
@@ -3969,7 +4035,7 @@ VS Code mein:
 "Farq samajh aa gaya to error messages bhi samajh aane lagenge.",
 "VS Code mein Ctrl + ` dabane se terminal khul jata hai.");
 
-E("general","Number System (Binary, Decimal)","number system binary decimal convert base 2 computer ginna bits bytes",
+E("general","Number Systems (Binary, Decimal)","number system binary decimal convert base 2 computer ginna bits bytes",
 "Hum decimal (base 10) mein ginte hain, computer binary (base 2) mein — sirf 0 aur 1, kyunke us ke paas sirf on/off hai. Binary 1010 matlab 8 + 0 + 2 + 0 = 10. Ek bit ek 0/1 hai aur 8 bit mil kar ek byte banta hai. Ye bunyaad computer science ki pehli seedhi hai.",
 "Computers count in binary (0 and 1). Binary 1010 equals decimal 10.",
 `Binary    Decimal
@@ -4017,7 +4083,7 @@ function scrollDown(){ chatEl.scrollTop = chatEl.scrollHeight; }
 
 function addUser(text){
   var row = el("div","msg-row user");
-  row.appendChild(el("div","avatar","Aap"));
+  row.appendChild(el("div","avatar","You"));
   row.appendChild(el("div","bubble",text));
   chatEl.appendChild(row); scrollDown();
 }
@@ -4044,7 +4110,7 @@ function relatedChips(bubble, entry){
   for(var i=0;i<same.length && picks.length<3;i++) picks.push(same[(start+i)%same.length]);
   if(!picks.length) return;
   var wrap = el("div","related");
-  wrap.appendChild(el("span","rel-label","Aage ye bhi seekhein:"));
+  wrap.appendChild(el("span","rel-label","You may also like:"));
   picks.forEach(function(p){
     var b = el("button","chip",p.title); b.type = "button";
     b.addEventListener("click", function(){ askTopic(p); });
@@ -4060,7 +4126,7 @@ function renderEntry(bubble, entry){
   h.appendChild(el("span","lang-tag", entry.lang === "general" ? "Guide" : langName(entry.lang)));
   bubble.appendChild(h);
 
-  bubble.appendChild(el("p","sec","Roman Urdu mein samjhein"));
+  bubble.appendChild(el("p","sec","Explained in Roman Urdu"));
   bubble.appendChild(el("p",null,entry.urdu));
   bubble.appendChild(el("p","sec","Simple English"));
   bubble.appendChild(el("p",null,entry.eng));
@@ -4068,9 +4134,9 @@ function renderEntry(bubble, entry){
   var codebox = el("div","codebox");
   var head = el("div","code-head");
   head.appendChild(el("span",null, entry.lang === "general" ? "plan" : langName(entry.lang).toLowerCase()));
-  var copy = el("button","copy-btn","Code copy karein"); copy.type = "button";
+  var copy = el("button","copy-btn","Copy code"); copy.type = "button";
   copy.addEventListener("click", function(){
-    var done = function(){ copy.textContent = "Copy ho gaya ✓"; setTimeout(function(){ copy.textContent = "Code copy karein"; }, 1800); };
+    var done = function(){ copy.textContent = "Copied ✓"; setTimeout(function(){ copy.textContent = "Copy code"; }, 1800); };
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(entry.code).then(done, done);
     } else {
@@ -4094,7 +4160,7 @@ function renderEntry(bubble, entry){
 
   if(entry.tip){
     var tip = el("div","tip");
-    tip.appendChild(el("b",null,"Yaad rakhein: "));
+    tip.appendChild(el("b",null,"Remember: "));
     tip.appendChild(document.createTextNode(entry.tip));
     bubble.appendChild(tip);
   }
@@ -4176,9 +4242,9 @@ function codeBlock(lang, code){
   var box = el("div","codebox");
   var head = el("div","code-head");
   head.appendChild(el("span",null, lang || "code"));
-  var copy = el("button","copy-btn","Code copy karein"); copy.type = "button";
+  var copy = el("button","copy-btn","Copy code"); copy.type = "button";
   copy.addEventListener("click", function(){
-    var done = function(){ copy.textContent = "Copy ho gaya ✓"; setTimeout(function(){ copy.textContent = "Code copy karein"; }, 1800); };
+    var done = function(){ copy.textContent = "Copied ✓"; setTimeout(function(){ copy.textContent = "Copy code"; }, 1800); };
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(code).then(done, done);
     } else {
@@ -4391,10 +4457,10 @@ function askAI(raw){
     clearTimeout(slowTimer);
     body.innerHTML = "";
     body.appendChild(el("p",null, sawLimit
-      ? "Maazrat, free AI ki limit is waqt poori ho gayi hai. Thori der (aik minute) baad dobara try karein — tab tak neeche wale topics ke jawab foran milte rahenge."
-      : "Maazrat, AI se rabta nahi ho saka. Internet check karke dobara try karein — tab tak neeche wale topics ke jawab foran milte rahenge."));
+      ? "Sorry, the free AI limit has been reached for now. Please try again in a minute — meanwhile, the built-in topics still answer instantly."
+      : "Sorry, I could not reach the AI. Please check your internet connection and try again — meanwhile, the built-in topics still answer instantly."));
     var wrap = el("div","related");
-    var retry = el("button","chip","Dobara try karein"); retry.type = "button";
+    var retry = el("button","chip","Try again"); retry.type = "button";
     retry.addEventListener("click", function(){
       if(busy) return;
       addUser(raw);
@@ -4571,10 +4637,16 @@ function answer(raw){
   var words = q.trim().split(" ").filter(Boolean);
 
   if(hasPhrase(q, CREATOR)){
+    var creatorEnglish = /who|your name|creator|owner/.test(q);
     pushHistory("user", raw);
-    pushHistory("assistant", "Mujhe Muneeb Ur Rehman ne banaya hai, Ghazi University ke students ke liye.");
+    pushHistory("assistant", creatorEnglish
+      ? "I was created by Muneeb Ur Rehman, for the students of Ghazi University."
+      : "Mujhe Muneeb Ur Rehman ne banaya hai, Ghazi University ke students ke liye.");
     botReply(function(b){
-      renderText(b,"MA Codes",[
+      renderText(b,"MA Codes", creatorEnglish ? [
+        "I was created by Muneeb Ur Rehman — for the students of Ghazi University, so every question gets an easy, clear answer.",
+        "I have " + KB.length + " built-in coding topics that answer instantly, and every other question — studies, general knowledge, advice, or everyday chat — is answered by real AI. Ask me anything, or pick a topic to get started."
+      ] : [
         "Mujhe Muneeb Ur Rehman ne banaya hai — Ghazi University ke students ke liye, taake har sawal ka jawab asaan Roman Urdu mein mil sake.",
         "Mere andar " + KB.length + " coding topics ke jawab tayyar hain jo foran milte hain, aur us se bahar har sawal — parhai, general knowledge, mashwara ya aam baat — real AI soch kar jawab deta hai. Koi bhi sawal poochhein, ya neeche se topic choose karein."
       ], quickChips());
@@ -4582,20 +4654,35 @@ function answer(raw){
     return;
   }
   if(hasPhrase(q, GREETINGS) && words.length <= 5){
+    var greetEnglish = hasPhrase(q, ["hello","hi","hey"]) && !hasPhrase(q, ["salam","assalam","aoa"]);
     botReply(function(b){
-      renderText(b,"Wa-alaikum assalam!",[
-        "Main MA Codes hoon, aap ka dost. Coding ho ya koi aur sawal — parhai, general knowledge, mashwara, aam baat — jo poochhna hai poochhein.",
-        "Coding topic ka sawal foran jawab dega, aur baqi har sawal real AI soch kar. Misal: \"Python mein list aur tuple mein kya farq hai?\" ya \"Exam ki tayyari kaise karun?\""
-      ], quickChips());
+      if(greetEnglish){
+        renderText(b,"Hello! I am MA Codes",[
+          "Your AI assistant. Coding or any other question — studies, general knowledge, advice, everyday chat — ask me anything.",
+          "Coding topics answer instantly, and every other question is answered by real AI. For example: \"What is the difference between a list and a tuple in Python?\" or \"How should I prepare for my exams?\""
+        ], quickChips());
+      } else {
+        renderText(b,"Wa-alaikum assalam!",[
+          "Main MA Codes hoon, aap ka dost. Coding ho ya koi aur sawal — parhai, general knowledge, mashwara, aam baat — jo poochhna hai poochhein.",
+          "Coding topic ka sawal foran jawab dega, aur baqi har sawal real AI soch kar. Misal: \"Python mein list aur tuple mein kya farq hai?\" ya \"Exam ki tayyari kaise karun?\""
+        ], quickChips());
+      }
     });
     return;
   }
   if((hasPhrase(q, THANKS) && words.length <= 6) ||
      (hasPhrase(q, PRAISE) && words.length <= 3)){
+    var thanksEnglish = hasPhrase(q, ["thanks","thank you","great"]);
     botReply(function(b){
-      renderText(b,"Khushi hui madad karke!",[
-        "Seekhte rahein — roz thodi practice hi asal kamyabi hai. Aur koi sawal ho, coding ka ya koi aur, to poochhein, main yahin hoon."
-      ], quickChips());
+      if(thanksEnglish){
+        renderText(b,"Happy to help!",[
+          "Keep learning — a little practice every day is the real secret to success. If you have another question, coding or anything else, just ask. I am right here."
+        ], quickChips());
+      } else {
+        renderText(b,"Khushi hui madad karke!",[
+          "Seekhte rahein — roz thodi practice hi asal kamyabi hai. Aur koi sawal ho, coding ka ya koi aur, to poochhein, main yahin hoon."
+        ], quickChips());
+      }
     });
     return;
   }
@@ -4629,8 +4716,8 @@ function answer(raw){
     if(concept && rivals.length){
       var options = [best].concat(rivals).slice(0,4);
       botReply(function(b){
-        renderText(b,"Kis language mein samjhaun?",[
-          "\"" + concept + "\" har language mein hota hai. Aap kis mein seekhna chahte hain?"
+        renderText(b,"Which language?",[
+          "\"" + concept + "\" exists in several languages. Which one would you like to learn it in?"
         ], options.map(function(o){
           return { label: (o.e.lang === "general" ? "Guide" : langName(o.e.lang)) + " — " + o.e.title, onClick: function(){ askTopic(o.e); } };
         }));
@@ -4655,8 +4742,8 @@ function answer(raw){
 
 function quickChips(){
   var picks = [
-    ["cpp","Inheritance C++ mein (Virasat)"],["py","Tuple aur List se Farq"],["java","Interface Java mein"],
-    ["html","Form Input Types (Checkbox, Radio, Select)"],["web","Fetch API aur Async/Await"],["general","OOP ke Chaar Sutoon (Pillars)"]
+    ["cpp","Inheritance in C++"],["py","Tuple vs List: The Difference"],["java","Interfaces in Java"],
+    ["html","Form Input Types (Checkbox, Radio, Select)"],["web","Fetch API and Async/Await"],["general","The Four Pillars of OOP"]
   ];
   return picks.map(function(p){
     var entry = KB.filter(function(e){ return e.lang===p[0] && e.title===p[1]; })[0];
@@ -4680,7 +4767,7 @@ function buildLangUI(){
   });
   var g = el("button","lang-btn"); g.type = "button"; g.dataset.lang = "general";
   g.appendChild(document.createTextNode("Guide"));
-  g.appendChild(el("small",null,"Roadmap aur exam tips"));
+  g.appendChild(el("small",null,"Roadmap and exam tips"));
   g.addEventListener("click", function(){ setLang("general"); });
   langsEl.appendChild(g);
 }
@@ -4691,9 +4778,9 @@ function buildTopics(){
   var list = query ? all.filter(function(e){
     return (e.title + " " + e.keys).toLowerCase().indexOf(query) !== -1;
   }) : all;
-  topicsLabel.textContent = "2 · " + (currentLang==="general" ? "Guide" : langName(currentLang)) + " ke topics (" + list.length + (query ? " / " + all.length : "") + ")";
+  topicsLabel.textContent = "2 · " + (currentLang==="general" ? "Guide" : langName(currentLang)) + " topics (" + list.length + (query ? " / " + all.length : "") + ")";
   if(!list.length){
-    topicsEl.appendChild(el("div","topics-empty","Is naam ka topic nahi mila. Doosra lafz try karein, ya neeche chat mein apna sawal likh dein — jawab mil jayega."));
+    topicsEl.appendChild(el("div","topics-empty","No topic matches that name. Try another word, or type your question in the chat below — you will get an answer."));
   }
   list.forEach(function(entry){
     var b = el("button","topic-btn",entry.title); b.type = "button";
@@ -4725,27 +4812,27 @@ topicsToggle.addEventListener("click", function(){
 function welcome(){
   var bubble = addBotShell();
   bubble.innerHTML = "";
-  bubble.appendChild(el("h2",null,"Assalam-o-Alaikum! Main MA Codes hoon"));
-  bubble.appendChild(el("p",null,"Aap ka AI dost — bina sign-up, bina kisi key ke. Mere " + KB.length + " coding topics ke jawab foran milte hain, aur us se bahar har sawal — parhai, general knowledge, mashwara ya aam baat — real AI soch kar jawab deta hai. Jawab usi language mein milega jis mein sawal poochhein ge — English ya Roman Urdu — aur coding par code aur output ke saath."));
+  bubble.appendChild(el("h2",null,"Welcome to MA Codes"));
+  bubble.appendChild(el("p",null,"Your AI assistant — no sign-up, no key needed. My " + KB.length + " coding topics answer instantly in easy Roman Urdu, with code and output, and every other question — studies, general knowledge, advice, or everyday chat — is answered by real AI. You will always get your reply in the language you ask in: English or Roman Urdu."));
   var langs = el("div","welcome-langs");
   ["C++","Python","Java","HTML","CSS & JavaScript"].forEach(function(n){
     langs.appendChild(el("span",null,n));
   });
   bubble.appendChild(langs);
-  bubble.appendChild(el("p",null,"Upar se language choose karke coding topic par click karein, ya neeche koi bhi sawal likh dein. Shuru karne ke liye ye try karein:"));
+  bubble.appendChild(el("p",null,"Choose a language and click a coding topic, or type any question below. Try one of these to get started:"));
   var wrap = el("div","related");
-  var aiChip = el("button","chip","Poochhein: Python mein list aur tuple mein farq?"); aiChip.type = "button";
+  var aiChip = el("button","chip","Try: What is the difference between a list and a tuple in Python?"); aiChip.type = "button";
   aiChip.addEventListener("click", function(){
     if(busy) return;
-    var text = "Python mein list aur tuple mein kya farq hai? Example ke saath samjhao";
+    var text = "What is the difference between a list and a tuple in Python? Explain with an example";
     addUser(text);
     answer(text);
   });
   wrap.appendChild(aiChip);
-  var generalChip = el("button","chip","Poochhein: Exam ki tayyari kaise karun?"); generalChip.type = "button";
+  var generalChip = el("button","chip","Try: How should I prepare for my exams?"); generalChip.type = "button";
   generalChip.addEventListener("click", function(){
     if(busy) return;
-    var text = "Exam ki tayyari kaise karun? Acha sa study plan bana do";
+    var text = "How should I prepare for my exams? Make me a good study plan";
     addUser(text);
     answer(text);
   });
@@ -4791,6 +4878,79 @@ document.getElementById("hintCount").textContent = KB.length;
 buildLangUI();
 syncLangUI();
 welcome();
+</script>
+
+<script>
+"use strict";
+/* ================= MA Codes — installable app (PWA) ================= */
+(function(){
+  /* Service worker: manifest.json, sw.js aur icons index.html ke saath
+     rakhe jayenge; file na mile to page aam tor par chalta rahega. */
+  if("serviceWorker" in navigator){
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("sw.js").catch(function(){});
+    });
+  }
+
+  var overlay = document.getElementById("installOverlay");
+  var stepsIos = document.getElementById("installStepsIos");
+  var stepsGeneric = document.getElementById("installStepsGeneric");
+  var deferredPrompt = null;
+
+  var isStandalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
+    || window.navigator.standalone === true;
+  if(isStandalone) document.body.classList.add("app-installed");
+
+  var ua = window.navigator.userAgent || "";
+  var isIos = /iphone|ipad|ipod/i.test(ua)
+    || (window.navigator.platform === "MacIntel" && window.navigator.maxTouchPoints > 1);
+
+  function showInstructions(){
+    stepsIos.hidden = !isIos;
+    stepsGeneric.hidden = isIos;
+    overlay.classList.add("open");
+    document.getElementById("installClose").focus();
+  }
+  function hideInstructions(){ overlay.classList.remove("open"); }
+
+  window.addEventListener("beforeinstallprompt", function(ev){
+    ev.preventDefault();
+    deferredPrompt = ev;
+  });
+  window.addEventListener("appinstalled", function(){
+    deferredPrompt = null;
+    document.body.classList.add("app-installed");
+    hideInstructions();
+  });
+
+  var buttons = document.querySelectorAll(".install-btn");
+  for(var i = 0; i < buttons.length; i++){
+    buttons[i].addEventListener("click", function(){
+      if(deferredPrompt){
+        var promptEvent = deferredPrompt;
+        deferredPrompt = null;
+        promptEvent.prompt();
+        if(promptEvent.userChoice){
+          promptEvent.userChoice.then(function(choice){
+            if(choice && choice.outcome === "accepted"){
+              document.body.classList.add("app-installed");
+            }
+          }).catch(function(){});
+        }
+      } else {
+        showInstructions();
+      }
+    });
+  }
+
+  document.getElementById("installClose").addEventListener("click", hideInstructions);
+  overlay.addEventListener("click", function(ev){
+    if(ev.target === overlay) hideInstructions();
+  });
+  document.addEventListener("keydown", function(ev){
+    if(ev.key === "Escape") hideInstructions();
+  });
+})();
 </script>
 </body>
 </html>
