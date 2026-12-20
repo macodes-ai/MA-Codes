@@ -4437,17 +4437,24 @@ function detectLang(q){
       if(q.indexOf(LANG_HINTS[i].words[j]) !== -1) return LANG_HINTS[i].id;
   return null;
 }
-var SCORE_STOP = {javascript:1,java:1,python:1,html:1,css:1,cpp:1,"c++":1,js:1,py:1,ki:1,ka:1,se:1,par:1,ko:1,ne:1,bhi:1,to:1,hi:1,ye:1,woh:1,ek:1,program:1,banana:1,banao:1,banate:1,kaise:1,samjhao:1,example:1,misal:1,mein:1,aur:1,kya:1,hai:1,hota:1,hoti:1,hote:1,use:1,karna:1,karte:1,karein:1,seekho:1,seekhna:1,basic:1,basics:1,what:1,is:1,the:1,of:1,in:1,on:1,and:1,an:1,how:1,why:1,when:1,where:1,who:1,which:1,can:1,could:1,should:1,would:1,you:1,your:1,me:1,my:1,do:1,does:1,did:1,are:1,was:1,were:1,be:1,it:1,this:1,that:1,with:1,from:1,about:1,for:1,tell:1,give:1,please:1};
+/* wordSet: prototype-less set, taake "constructor" jaisa lafz
+   Object.prototype se takra kar ghalti se stopword na ban jaye */
+function wordSet(list){
+  var o = Object.create(null);
+  list.split(" ").forEach(function(w){ if(w) o[w] = 1; });
+  return o;
+}
+var SCORE_STOP = wordSet("javascript java python html css cpp c++ js py ki ka se par ko ne bhi to hi ye woh ek program banana banao banate kaise samjhao example misal mein aur kya hai hota hoti hote use karna karte karein seekho seekhna basic basics what is the of in on and an how why when where who which can could should would you your me my do does did are was were be it this that with from about for tell give please");
 function scoreEntry(entry, q, hintedLang){
   var score = 0;
-  var seen = {};
+  var seen = Object.create(null);
   entry.keys.split(" ").forEach(function(k){
     if(k.length < 2 || SCORE_STOP[k] || seen[k]) return;
     seen[k] = 1;
     if(q.indexOf(" " + k + " ") !== -1) score += 3;
     else if(q.indexOf(" " + k) !== -1) score += 1;
   });
-  seen = {};
+  seen = Object.create(null);
   norm(entry.title).trim().split(" ").forEach(function(w){
     if(w.length < 2 || SCORE_STOP[w] || seen[w]) return;
     seen[w] = 1;
@@ -4459,9 +4466,101 @@ function scoreEntry(entry, q, hintedLang){
   return score;
 }
 
-var GREETINGS = ["salam","assalam","hello","hi ","hey","aoa","kaise ho","kya haal"];
+/* ---------- Coding intent gate ----------
+   Aam guftagu walay alfaaz (class, object, function, string, array...)
+   akelay built-in topic trigger nahi karte. Topic sirf tab aata hai jab
+   sawal waqai coding ka lage: language ka naam, code/samjhao jaisi
+   nishani, ya topic ke khaas alfaaz ka mazboot match. Warna sawal
+   real AI ko jata hai taake aam baat ka aam jawab mile. */
+
+/* Sawal ke aam alfaaz jo topic ke matched alfaaz mein ginay nahi jate */
+var MATCH_STOP = wordSet("ke tha thi thay hain ho hun hon hoga hogi honge hona hone main tum aap hum yeh wo is us un kisi koi kuch sab har jab tab ab phir nahi na mat kyun kab kahan kitna kitni kitne wala wali walay raha rahi rahe gaya gayi gaye kar karke karo karun karu karni karne karta karti karega karegi kiya dein dena deta deti dete diya lena leta leti lete lo lein liya li chahiye chahte chahta chahti sakta sakti sakte sakein laga lagi lage lagta lagti lagte mile mila mili milta milti milte rakha rakhi rakhe rakhta rakhti rakhte banna banta banti bante bana bani bane banaya banayi banaye likhna likhta likhti likhte likha likhi likhe likho parhna parhta parhti parhte parha parhi parhe parho sunna sunta sunti sunte suna suni sune suno dekhna dekhta dekhti dekhte dekha dekhi dekhe dekho bolna bolta bolti bolte bola boli bole bolo kehna kehta kehti kehte kaha kahi kahe kaho samajh samajhna samajhta samajhti samajhte samjha samjhi samjhe seekhta seekhti seekhte seekha seekhi seekhe sikhana batana batata batati batate bataya batayi bataye batao batayein dikhana dikhata dikhati dikhate dikhaya dikhayi dikhaye dikhao dikhayein or but if then else while will shall may might must we our they them their he she his her its these those there here whom whose yours mine ours theirs hers as at by so up out off over under again once very just only also too each every all any some many much more most less least both dono matlab meaning definition please thanks thank welcome hello salam assalam alaikum acha theek thik sahi galat ghalat bilkul bohat boht zyada kam thoda thora sara saara dusra doosra pehla aakhri naya purana bara chota lamba mushkil asaan asan easy hard simple advanced complete full poora pura zaroori important common aam khaas special different same alag farq difference vs compare comparison between");
+
+/* Roz-marra ke alfaaz: ye topic mein mil bhi jayen to akelay coding
+   ka saboot nahi hain */
+var GENERIC_WORDS = wordSet("class classes object objects function functions string strings array arrays loop loops variable variables list lists table tables form forms file files button buttons image images link links page pages website websites design designer layout style styles color colors colour colours font fonts size sizes width height margin padding border radius background display position absolute relative fixed sticky overflow shadow transition transform animation animations focus active visited media query queries flex grid align justify content items item box boxes container wrapper header footer main section sections article aside menu menus input inputs label labels select option options radio ordered unordered video videos audio source tag tags element elements attribute attributes meta title head body canvas alt id dictionary dictionaries set sets map maps key keys value values pair pairs stack queue tree trees graph graphs heap linear bubble merge quick selection insertion bucket sort sorted search searching reverse reversed swap duplicate duplicates unique count counting check find add remove insert delete update change create make using used new get property properties method methods parameter parameters argument arguments return returns float double char long short auto register static virtual friend union public private protected delete true false operator operators final throws throw try catch finally thread threads android spring record switch case break continue pass yield global assert del raise except print output len range type types extend pop clear copy split join strip replace format upper lower capitalize index items union intersection subset superset generator scope promise promises fetch event events click submit document window cookie cookies module modules import export default spread rest console alert prompt api request response server client library libraries component components express php laravel wordpress bootstrap tailwind jquery typescript javascript html css python java cpp js py let var data value values name names text number numbers digit digits sum total average maximum minimum largest smallest greatest even odd positive negative prime composite factor factors multiple divisible pattern patterns star stars triangle square circle rectangle shape shapes line lines row rows column columns cell cells vector vectors scalar angle distance speed time date day days month months year years saal din raat subah shaam aaj kal parson hafta mahina umar age naam pata address sheher gaon city country mulq pakistan world duniya life zindagi love mohabbat dost yaar friend friends family ghar home house room door window khana food pani water chai tea coffee doodh milk roti sabzi phal fruit health sehat doctor hospital medicine dawai cricket match game games khel film movie song songs music geet kahani story stories poem shayari photo photos picture pictures camera mobile phone laptop computer internet online wifi package sim charger battery screen keyboard mouse monitor printer bank account card cash password login signup user users admin dashboard profile setting settings download upload folder document documents pdf web browser google youtube whatsapp facebook instagram app apps application applications software system systems device devices technology tech digital electronic machine machines robot artificial intelligence future idea ideas plan plans goal goals success kamyabi mehnat practice skill skills experience tajurba interview exam exams paper papers test tests marks result results grade grades percentage percent pass fail semester school college university teacher teachers student students ustad shagird kitab book books notes note chapter chapters topic topics lesson lessons course courses guide roadmap plan study parhai homework assignment assignments project projects task tasks question questions sawal answer answers jawab masla problem problems solution hal tareeqa tarika way ways step steps tips tricks mistake mistakes ghalti galti error errors language languages zuban english urdu math maths mathematics physics chemistry biology science formula formulas equation equations calculation calculator code codes coding programs programming developer development engineer engineering job jobs naukri career business office company salary paisa paisay money price qeemat rate sasta mehnga free offer sale discount shop store dukan bazaar market shopping order delivery girl boy larki larka bhai behen aapi mother father brother sister cheezein maloomat pehchan tayyari mashwara raasta manzil safar parhai ustad shagird dost log aadmi naam umar saal waqt kaam baat sawal jawab masla hal tareeqa tarika steps step guide tips tricks mistakes ghalti galti shuru start begin beginner beginners khatam end finish done ready tayyar tayyari kaam work job naukri career business office company salary paisa paisay money price qeemat rate sasta mehnga free offer sale discount shop store dukan bazaar market shopping order delivery handling management memory storage performance security version update install setup testing test bug bugs warning warnings output result results screen display show hide open close start stop run running execute execution compile build building develop developing learn learning teach teaching explain explained understand understanding concept concepts theory practical practice exercise exercises examples basic basics advanced beginner beginners complete full poora pura zaroori important common aam khaas special different same alag farq difference vs compare comparison between dono both each every all any some many much more most less least very really just only also too again once twice first second third last next previous new old young big small large little long short high low good bad best better worse worst easy hard difficult simple strong weak fast slow quick ready free busy happy sad angry tired hungry thirsty sick healthy beautiful pretty ugly clean dirty hot cold warm cool wet dry closed empty heavy light dark bright loud quiet soft rough smooth sharp dull rich poor expensive cheap valuable useful useless dangerous safe certain sure possible impossible necessary vowel vowels consonant alphabet letter letters word words sentence character characters text name names");
+
+/* Khaas coding alfaaz: in mein se ek bhi topic se match ho jaye to
+   sawal coding ka hi hai */
+var STRONG_WORDS = wordSet("inheritance polymorphism encapsulation abstraction recursion pointer pointers palindrome fibonacci factorial compiler syntax debugging exception exceptions interface interfaces flexbox constructor constructors destructor algorithm algorithms oop cout cin endl printf scanf iostream namespace template templates lambda iterator iterators tuple tuples boolean bool const constexpr enum struct typedef nullptr preprocessor bytecode jvm jdk multithreading synchronized runnable swing javafx hashmap hashset arraylist linkedlist stl dereference indentation fstring foreach hoisting callback json dom async await selector selectors href iframe favicon viewport div span sorting mutable immutable iterable overloading generics github frontend backend fullstack roadmap git");
+
+/* Khaas coding jumlay */
+var STRONG_PHRASES = ["for loop","while loop","do while","if else","else if","switch case","data type","data types","hello world","binary search","linear search","bubble sort","selection sort","insertion sort","merge sort","quick sort","linked list","binary tree","hash table","try catch","prime number","object oriented","data structure","data structures","garbage collection","leap year","getter setter","web design","web development"];
+
+/* Parhanay wali nishani: samjhao/seekhna ke saath matched lafz
+   coding sawal ki kaafi nishani hai */
+var TEACH_SIGNALS = [" samjhao"," samjha do"," samjhain"," samjha dein"," samjhaen"," seekhna"," seekho"," sikhao"," sikhado"," sikha do"," sikhana"," parhao"," explain "," teach "," teaching "," learn "," learning "];
+/* Bananay wali nishani roz-marra mein bhi aati hai (list bana do),
+   is liye is ke saath mazboot match chahiye */
+var MAKE_SIGNALS = [" banao"," bana do"," bana kar"," bana dein"," likho"," likh do"," likh dein"," program "," programs "," programming "," batao"," batayein"," bataye"," dikhao"," dikhayein"," kaise banate"," kaise banta"," kaise likhte"];
+/* Pakki coding nishani */
+var STRONG_SIGNALS = [" code "," codes "," coding "," compiler "," compile "," syntax "," oop "," algorithm "," algorithms "," developer "," software "," source code "," data structure"," object oriented "];
+/* Ye "code" coding wala nahi hai */
+var NONCODING_CODE = ["dress code","secret code","pin code","postal code","area code","qr code","bar code","barcode","country code","verification code","otp code","promo code","coupon code","gift code","cheat code"];
+
+/* Topic ke kitne alfaaz sawal mein waqai mile — aam aur khaas alag alag.
+   Sirf poora lafz (ya plural) gina jata hai, taake "classroom" se
+   "class" aur "setting" se "set" match na ho. */
+function matchedWords(entry, q){
+  var seen = Object.create(null);
+  var res = {total:0, generic:0, distinctive:0, strong:false};
+  var candidates = entry.keys.split(" ").concat(norm(entry.title).trim().split(" "));
+  candidates.forEach(function(w){
+    if(w.length < 2 || seen[w] || SCORE_STOP[w] || MATCH_STOP[w]) return;
+    seen[w] = 1;
+    if(q.indexOf(" " + w + " ") === -1 &&
+       q.indexOf(" " + w + "s ") === -1 &&
+       q.indexOf(" " + w + "es ") === -1) return;
+    res.total++;
+    if(STRONG_WORDS[w]){ res.strong = true; res.distinctive++; }
+    else if(GENERIC_WORDS[w]) res.generic++;
+    else res.distinctive++;
+  });
+  return res;
+}
+
+function codingIntent(best, q, hinted, words){
+  if(!best) return false;
+  var m = matchedWords(best.e, q);
+  /* Language ka naam + topic ka koi lafz, ya sirf language ka naam */
+  if(hinted && (m.total >= 1 || words.length <= 3)) return true;
+  if(m.total === 0) return false;
+  if(m.strong) return true;
+  var i;
+  for(i = 0; i < STRONG_PHRASES.length; i++)
+    if(q.indexOf(" " + STRONG_PHRASES[i] + " ") !== -1) return true;
+  var qs = q;
+  NONCODING_CODE.forEach(function(p){ qs = qs.split(p).join(" "); });
+  for(i = 0; i < STRONG_SIGNALS.length; i++)
+    if(qs.indexOf(STRONG_SIGNALS[i]) !== -1) return true;
+  /* Samjhao wali nishani: khaas lafz, do aam alfaaz, ya chhota sawal
+     ("array samjhao") ho to topic; lambi aam baat mein ek aam lafz
+     ("meri class ka timetable samjhao") AI ko jayega */
+  for(i = 0; i < TEACH_SIGNALS.length; i++)
+    if(q.indexOf(TEACH_SIGNALS[i]) !== -1 &&
+       (m.distinctive >= 1 || m.generic >= 2 || words.length <= 4)) return true;
+  /* Khaas alfaaz ka mazboot match */
+  if(m.distinctive >= 2) return true;
+  if(m.distinctive >= 1 && m.generic >= 1) return true;
+  for(i = 0; i < MAKE_SIGNALS.length; i++)
+    if(q.indexOf(MAKE_SIGNALS[i]) !== -1)
+      return m.total >= 2 || m.distinctive >= 1;
+  /* Chhota sawal, do matched alfaaz — masalan "class object" */
+  if(words.length <= 4 && m.total >= 2) return true;
+  return false;
+}
+
+/* Poora lafz/jumla mile tab hi — "bethi" mein "hi" aur "they" mein
+   "hey" greeting nahi hai */
+function hasPhrase(q, list){
+  return list.some(function(w){ return q.indexOf(" " + w.trim() + " ") !== -1; });
+}
+var GREETINGS = ["salam","assalam","hello","hi","hey","aoa","kaise ho","kya haal"];
 var CREATOR = ["kis ne banaya","kisne banaya","who made","who created","creator","banane wala","owner","tum kon","tum kaun","apna naam","tumhara naam","your name"];
-var THANKS = ["shukriya","thanks","thank you","bohat acha","great","zabardast"];
+var THANKS = ["shukriya","thanks","thank you"];
+/* Tareef walay alfaaz sirf chhoti baat mein shukriya samjhe jayen —
+   "function mein khana bohat acha tha" aam baat hai */
+var PRAISE = ["bohat acha","great","zabardast"];
 
 var SPECIFIC = ["banao","bana do","likho","likh do","code do","program do","error","ghalti","kyun","farq","difference"," vs ","solve","output kya","debug","fix karo","theek karo","kaise karun","kaise karu","how to","convert","game","project","assignment","homework","pointer mein","table banao"];
 var FOLLOWUP = ["samajh nahi","aur samjhao","example do","misal do","is ka","isi ko","is ko","us ka","phir kya","matlab kya","dobara batao","aur batao","ye kya","yeh kya"];
@@ -4471,7 +4570,7 @@ function answer(raw){
   var hinted = detectLang(q);
   var words = q.trim().split(" ").filter(Boolean);
 
-  if(CREATOR.some(function(w){ return q.indexOf(w) !== -1; })){
+  if(hasPhrase(q, CREATOR)){
     pushHistory("user", raw);
     pushHistory("assistant", "Mujhe Muneeb Ur Rehman ne banaya hai, Ghazi University ke students ke liye.");
     botReply(function(b){
@@ -4482,7 +4581,7 @@ function answer(raw){
     });
     return;
   }
-  if(GREETINGS.some(function(w){ return q.indexOf(w) !== -1; }) && words.length <= 5){
+  if(hasPhrase(q, GREETINGS) && words.length <= 5){
     botReply(function(b){
       renderText(b,"Wa-alaikum assalam!",[
         "Main MA Codes hoon, aap ka dost. Coding ho ya koi aur sawal — parhai, general knowledge, mashwara, aam baat — jo poochhna hai poochhein.",
@@ -4491,7 +4590,8 @@ function answer(raw){
     });
     return;
   }
-  if(THANKS.some(function(w){ return q.indexOf(w) !== -1; }) && words.length <= 6){
+  if((hasPhrase(q, THANKS) && words.length <= 6) ||
+     (hasPhrase(q, PRAISE) && words.length <= 3)){
     botReply(function(b){
       renderText(b,"Khushi hui madad karke!",[
         "Seekhte rahein — roz thodi practice hi asal kamyabi hai. Aur koi sawal ho, coding ka ya koi aur, to poochhein, main yahin hoon."
@@ -4513,9 +4613,12 @@ function answer(raw){
   var isSpecific = hardSpecific ||
     SPECIFIC.some(function(w){ return q.indexOf(w) !== -1; });
 
+  /* Built-in topic sirf coding sawal par; aam baat real AI ko jayegi */
+  var intent = codingIntent(best, q, hinted, words);
+
   /* Ambiguous: same concept in several languages, none specified */
-  if(!hinted && !hardSpecific && best && best.s >= 4){
-    var seenLang = {};
+  if(intent && !hinted && !hardSpecific && best && best.s >= 4){
+    var seenLang = Object.create(null);
     var rivals = scored.filter(function(x){
       if(x.s < 5 || x.s < best.s - 2 || x.e.lang === best.e.lang || seenLang[x.e.lang]) return false;
       seenLang[x.e.lang] = 1;
@@ -4538,7 +4641,7 @@ function answer(raw){
 
   /* Topic se milta sawal: instant jawab.
      Mazboot match (score 11+) par banao/farq/sort jaise lafz bhi instant jawab dete hain. */
-  if(best && best.s >= 4 && (!isSpecific || (best.s >= 11 && !hardSpecific))){
+  if(intent && best && best.s >= 4 && (!isSpecific || (best.s >= 11 && !hardSpecific))){
     pushHistory("user", raw);
     pushHistory("assistant", "[Topic: " + best.e.title + "] " + best.e.urdu + " Code: " + best.e.code);
     if(best.e.lang !== "general"){ currentLang = best.e.lang; syncLangUI(); }
