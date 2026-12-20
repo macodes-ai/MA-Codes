@@ -271,9 +271,9 @@ aside{
       <div id="chat" aria-live="polite"></div>
       <div class="input-zone">
         <form id="form">
-          <label for="q" style="position:absolute;left:-9999px">Apna sawal likhein</label>
-          <textarea id="q" rows="1" placeholder="Koi bhi sawal likhein…" autocomplete="off"></textarea>
-          <button id="send" type="submit">Bhejein ➤</button>
+          <label for="q" style="position:absolute;left:-9999px">Ask anything</label>
+          <textarea id="q" rows="1" placeholder="Ask anything..." autocomplete="off"></textarea>
+          <button id="send" type="submit">Send</button>
         </form>
         <p class="hint"><span id="hintCount">211</span> coding topics ke jawab foran milte hain. Us se bahar har sawal — parhai, general knowledge, mashwara ya aam baat — real AI soch kar jawab dega, usi language mein jis mein sawal poochha gaya ho (English ya Roman Urdu). AI jawab mein kuch second lag sakte hain.</p>
       </div>
@@ -4359,13 +4359,13 @@ function askAI(raw){
   var dots = el("div","typing");
   dots.appendChild(el("i")); dots.appendChild(el("i")); dots.appendChild(el("i"));
   thinking.appendChild(dots);
-  var thinkText = el("span",null,"AI soch raha hai…");
+  var thinkText = el("span",null,"Thinking...");
   thinking.appendChild(thinkText);
   body.appendChild(thinking);
   scrollDown();
 
   var slowTimer = setTimeout(function(){
-    thinkText.textContent = "Thora waqt lag raha hai, jawab aa raha hai…";
+    thinkText.textContent = "Still thinking...";
   }, 12000);
 
   var messages = [{role:"system", content:AI_SYSTEM}].concat(chatHistory).concat([{role:"user", content:raw}]);
