@@ -394,7 +394,6 @@ html[data-theme="dark"] .quiz-opt.wrong{background:#3a1414;color:#fecaca}
       <div id="chat" aria-live="polite"></div>
       <div class="input-zone">
         <div id="attachBar"></div>
-        <div class="quick-row"><button class="chip" id="quizBtn" type="button">📝 Take my test</button></div>
         <form id="form">
           <label for="q" style="position:absolute;left:-9999px">Ask anything</label>
           <button class="icon-btn" id="attachBtn" type="button" aria-label="Attach a photo, video, PDF or document" title="Attach photo / video / PDF / document">📎</button>
@@ -4208,59 +4207,112 @@ function cleanForSpeech(text){
   return t.slice(0, 1600);
 }
 var speakingBtn = null;
+var ttsAudio = null, ttsToken = 0;
 function stopSpeaking(){
+  ttsToken++;
   try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
-  if(speakingBtn){ speakingBtn.classList.remove("speaking"); speakingBtn.textContent = "🔊"; speakingBtn = null; }
+  if(ttsAudio){ try{ ttsAudio.pause(); ttsAudio.removeAttribute("src"); ttsAudio.load(); }catch(e){} ttsAudio = null; }
+  if(speakingBtn){ speakingBtn.classList.remove("speaking"); speakingBtn.textContent = "🔊"; speakingBtn.title = "Listen to answer"; speakingBtn.setAttribute("aria-label","Listen to answer"); speakingBtn = null; }
+}
+/* Urdu script -> Roman Urdu (last-resort fallback if online voice fails) */
+function urduToRoman(t){
+  var map = {"ا":"a","آ":"aa","ب":"b","پ":"p","ت":"t","ٹ":"t","ث":"s","ج":"j","چ":"ch","ح":"h","خ":"kh","د":"d","ڈ":"d","ذ":"z","ر":"r","ڑ":"r","ز":"z","ژ":"zh","س":"s","ش":"sh","ص":"s","ض":"z","ط":"t","ظ":"z","ع":"a","غ":"gh","ف":"f","ق":"q","ک":"k","گ":"g","ل":"l","م":"m","ن":"n","ں":"n","و":"o","ہ":"h","ھ":"h","ء":"","ی":"i","ے":"e","ؤ":"o","ئ":"i","َ":"a","ِ":"i","ُ":"u","ّ":"","ْ":"","ٰ":"a","۔":". ","؟":"? ","،":", ","؛":"; "};
+  return String(t || "").split("").map(function(ch){ return map.hasOwnProperty(ch) ? map[ch] : ch; }).join("").replace(/\s+/g," ").trim();
+}
+function speakChunksNative(chunks, voice, lang, btn){
+  var doneCount = 0;
+  function finishOne(){
+    doneCount++;
+    if(doneCount >= chunks.length && speakingBtn === btn) stopSpeaking();
+  }
+  chunks.forEach(function(chunk){
+    var u = new SpeechSynthesisUtterance(chunk);
+    u.lang = voice ? voice.lang : lang;
+    if(voice) u.voice = voice;
+    u.rate = 0.98;
+    u.onend = finishOne; u.onerror = finishOne;
+    speechSynthesis.speak(u);
+  });
+}
+function chunkText(clean, maxLen){
+  var chunks = [], rest = clean;
+  while(rest.length > maxLen){
+    var cut = -1;
+    ["۔ ",". ","؟ ","? ","، ",", "," "].forEach(function(sep){
+      var i = rest.lastIndexOf(sep, maxLen);
+      if(i > cut) cut = i;
+    });
+    if(cut < 40) cut = maxLen;
+    chunks.push(rest.slice(0, cut + 1).trim());
+    rest = rest.slice(cut + 1).trim();
+  }
+  if(rest) chunks.push(rest);
+  return chunks.filter(function(c){ return c; });
+}
+/* Online Urdu voice (Google Translate TTS) for devices with no Urdu voice */
+function speakUrduOnline(clean, btn){
+  var chunks = chunkText(clean, 180);
+  var token = ++ttsToken, idx = 0, failures = 0;
+  function next(){
+    if(token !== ttsToken || speakingBtn !== btn) return;
+    if(idx >= chunks.length){ stopSpeaking(); return; }
+    var chunk = chunks[idx++];
+    ttsAudio = new Audio("https://translate.google.com/translate_tts?ie=UTF-8&tl=ur&client=tw-ob&q=" + encodeURIComponent(chunk));
+    ttsAudio.onended = next;
+    ttsAudio.onerror = function(){
+      failures++;
+      if(failures >= 2){
+        /* Online voice unreachable: speak Roman transliteration instead */
+        if(token !== ttsToken || speakingBtn !== btn) return;
+        var roman = urduToRoman(clean);
+        if(roman && window.speechSynthesis){
+          var voices = [];
+          try{ voices = speechSynthesis.getVoices() || []; }catch(e){}
+          var v = null;
+          for(var i = 0; i < voices.length; i++)
+            if(String(voices[i].lang || "").toLowerCase().indexOf("hi") === 0){ v = voices[i]; break; }
+          speakChunksNative(chunkText(roman, 220), v, "hi-IN", btn);
+        } else stopSpeaking();
+        return;
+      }
+      next();
+    };
+    var p = ttsAudio.play();
+    if(p && p.catch) p.catch(function(){ if(ttsAudio && ttsAudio.onerror) ttsAudio.onerror(); });
+  }
+  next();
 }
 function speakAnswer(text, btn){
-  if(!window.speechSynthesis){ alert("Sorry, voice is not supported in this browser."); return; }
   if(speakingBtn === btn){ stopSpeaking(); return; }
   stopSpeaking();
   var clean = cleanForSpeech(text);
   if(!clean) return;
   var urduScript = hasUrduScript(clean);
   var roman = !urduScript && isRomanUrdu(clean);
-  var wantLang = urduScript || roman ? "ur-PK" : "en-US";
+  if(!urduScript && !window.speechSynthesis){ alert("Sorry, voice is not supported in this browser."); return; }
   var voices = [];
-  try{ voices = speechSynthesis.getVoices() || []; }catch(e){}
+  try{ if(window.speechSynthesis) voices = speechSynthesis.getVoices() || []; }catch(e){}
   function findVoice(prefix){
     for(var i = 0; i < voices.length; i++)
       if(String(voices[i].lang || "").toLowerCase().indexOf(prefix) === 0) return voices[i];
     return null;
   }
-  var voice = null;
-  if(urduScript || roman) voice = findVoice("ur") || findVoice("hi");
-  else voice = findVoice("en");
-  /* Chunk into short pieces so long answers are not cut off */
-  var chunks = [], rest = clean;
-  while(rest.length > 220){
-    var cut = rest.lastIndexOf(". ", 220);
-    if(cut < 60) cut = rest.lastIndexOf(" ", 220);
-    if(cut < 60) cut = 220;
-    chunks.push(rest.slice(0, cut + 1).trim());
-    rest = rest.slice(cut + 1).trim();
-  }
-  if(rest) chunks.push(rest);
   speakingBtn = btn;
   btn.classList.add("speaking"); btn.textContent = "⏹";
   btn.title = "Stop voice"; btn.setAttribute("aria-label","Stop voice");
-  var doneCount = 0;
-  function finishOne(){
-    doneCount++;
-    if(doneCount >= chunks.length && speakingBtn === btn){
-      btn.classList.remove("speaking"); btn.textContent = "🔊";
-      btn.title = "Listen to answer"; btn.setAttribute("aria-label","Listen to answer");
-      speakingBtn = null;
+  if(urduScript){
+    var urVoice = findVoice("ur");
+    if(urVoice && window.speechSynthesis){
+      speakChunksNative(chunkText(clean, 220), urVoice, urVoice.lang, btn);
+    } else {
+      /* No Urdu voice on this device (common on Windows): online Urdu voice */
+      speakUrduOnline(clean, btn);
     }
+    return;
   }
-  chunks.forEach(function(chunk){
-    var u = new SpeechSynthesisUtterance(chunk);
-    u.lang = voice ? voice.lang : (roman && !voice ? "hi-IN" : wantLang);
-    if(voice) u.voice = voice;
-    u.rate = 0.98;
-    u.onend = finishOne; u.onerror = finishOne;
-    speechSynthesis.speak(u);
-  });
+  var voice = roman ? (findVoice("ur") || findVoice("hi")) : findVoice("en");
+  var lang = voice ? voice.lang : (roman ? "hi-IN" : "en-US");
+  speakChunksNative(chunkText(clean, 220), voice, lang, btn);
 }
 if(window.speechSynthesis && speechSynthesis.onvoiceschanged !== undefined){
   speechSynthesis.onvoiceschanged = function(){ try{ speechSynthesis.getVoices(); }catch(e){} };
@@ -5311,11 +5363,6 @@ function startQuiz(raw){
   }
   attempt(AI_PROVIDERS.slice(), 1);
 }
-document.getElementById("quizBtn").addEventListener("click", function(){
-  if(busy) return;
-  addUser("Take my test");
-  startQuiz("Take my test");
-});
 
 /* ---------- Matching ---------- */
 function norm(s){
