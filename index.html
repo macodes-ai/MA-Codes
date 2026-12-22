@@ -4203,23 +4203,63 @@ function cleanForSpeech(text){
   t = t.split("\n").filter(function(line){
     return !/[{};]|#include|cout|cin|System\.out|console\.log|^\s*(def|class|public|private|static|void|int|return|import|from)\b/.test(line);
   }).join("\n");
-  t = t.replace(/[#>*_`~|]/g, " ").replace(/\s+/g, " ").trim();
+  t = t.replace(/[#>*_`~|]/g, " ");
+  t = t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]/gu, " ");
+  t = t.replace(/[^A-Za-z0-9\u0600-\u06FF\s\.,\?\!\:\;'\-]/g, " ");
+  t = t.replace(/\s+/g, " ").trim();
   return t.slice(0, 1600);
 }
 var speakingBtn = null;
-var ttsAudio = null, ttsToken = 0;
 function stopSpeaking(){
-  ttsToken++;
   try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
-  if(ttsAudio){ try{ ttsAudio.pause(); ttsAudio.removeAttribute("src"); ttsAudio.load(); }catch(e){} ttsAudio = null; }
   if(speakingBtn){ speakingBtn.classList.remove("speaking"); speakingBtn.textContent = "🔊"; speakingBtn.title = "Listen to answer"; speakingBtn.setAttribute("aria-label","Listen to answer"); speakingBtn = null; }
 }
-/* Urdu script -> Roman Urdu (last-resort fallback if online voice fails) */
+/* Urdu script -> Roman Urdu, so Urdu answers speak through the same
+   Hindi-voice path that already sounds clear for Roman Urdu answers.
+   Common-word dictionary first (Urdu script omits short vowels),
+   then letter rules for the rest. */
 function urduToRoman(t){
-  var map = {"ا":"a","آ":"aa","ب":"b","پ":"p","ت":"t","ٹ":"t","ث":"s","ج":"j","چ":"ch","ح":"h","خ":"kh","د":"d","ڈ":"d","ذ":"z","ر":"r","ڑ":"r","ز":"z","ژ":"zh","س":"s","ش":"sh","ص":"s","ض":"z","ط":"t","ظ":"z","ع":"a","غ":"gh","ف":"f","ق":"q","ک":"k","گ":"g","ل":"l","م":"m","ن":"n","ں":"n","و":"o","ہ":"h","ھ":"h","ء":"","ی":"i","ے":"e","ؤ":"o","ئ":"i","َ":"a","ِ":"i","ُ":"u","ّ":"","ْ":"","ٰ":"a","۔":". ","؟":"? ","،":", ","؛":"; "};
-  return String(t || "").split("").map(function(ch){ return map.hasOwnProperty(ch) ? map[ch] : ch; }).join("").replace(/\s+/g," ").trim();
+  var dict = {"ہے":"hai","ہیں":"hain","تھا":"tha","تھی":"thi","تھے":"the","ہو":"ho","ہوں":"hoon","ہونا":"hona","ہوگا":"hoga","گا":"ga","گی":"gi","گے":"ge","سیمی":"semi","کولن":"colon","ہوگی":"hogi","ہوا":"hua","ہوئی":"hui","ہوئے":"hue","ہوتا":"hota","ہوتی":"hoti","ہوتے":"hote","ہونے":"hone","میں":"mein","ہم":"hum","آپ":"aap","تم":"tum","وہ":"woh","یہ":"yeh","اس":"iss","اسے":"isay","ان":"inn","انہیں":"unhein","انہوں":"unhon","مجھے":"mujhe","مجھ":"mujh","میرا":"mera","میری":"meri","میرے":"mere","ہمارا":"hamara","ہماری":"hamari","ہمارے":"hamare","تمہارا":"tumhara","تمہاری":"tumhari","تمہارے":"tumhare","اپنا":"apna","اپنی":"apni","اپنے":"apne","خود":"khud","اسی":"isi","یہی":"yehi","وہی":"wohi","کوئی":"koi","کچھ":"kuch","سب":"sab","ہر":"har","کون":"kaun","کیا":"kya","کیوں":"kyun","کب":"kab","کہاں":"kahan","کیسے":"kaise","کتنا":"kitna","کتنی":"kitni","کتنے":"kitne","کس":"kis","کسے":"kise","کن":"kin","جو":"jo","جب":"jab","جہاں":"jahan","جیسے":"jaise","جتنا":"jitna","اتنا":"itna","اتنی":"itni","اتنے":"itne","یہاں":"yahan","وہاں":"wahan","کا":"ka","کی":"ki","کے":"ke","کو":"ko","سے":"se","پر":"par","تک":"tak","لیے":"liye","ساتھ":"saath","بعد":"baad","پہلے":"pehle","اندر":"andar","باہر":"bahar","اوپر":"upar","نیچے":"neeche","سامنے":"samne","پیچھے":"peeche","درمیان":"darmiyan","بغیر":"baghair","ذریعے":"zariye","بارے":"bare","طرح":"tarah","جیسا":"jaisa","جیسی":"jaisi","والا":"wala","والی":"wali","والے":"wale","والوں":"walon","اور":"aur","لیکن":"lekin","مگر":"magar","یا":"ya","اگر":"agar","تو":"to","پھر":"phir","بھی":"bhi","ہی":"hi","نہ":"na","نہیں":"nahi","مت":"mat","کہ":"keh","کیونکہ":"kyunki","تاکہ":"taake","جبکہ":"jabke","حالانکہ":"halanke","بلکہ":"balke","وغیرہ":"waghera","مثلاً":"masalan","یعنی":"yani","اب":"ab","آج":"aaj","کل":"kal","ہمیشہ":"hamesha","کبھی":"kabhi","اکثر":"aksar","جلدی":"jaldi","آہستہ":"ahista","فوراً":"foran","ابھی":"abhi","ویسے":"waise","ورنہ":"warna","واپس":"wapas","ضرور":"zaroor","شاید":"shayad","بالکل":"bilkul","واقعی":"waqai","تقریباً":"taqreeban","یقیناً":"yaqeenan","کرنا":"karna","کر":"kar","کرتا":"karta","کرتی":"karti","کرتے":"karte","کرے":"kare","کریں":"karein","کرو":"karo","کروں":"karoon","کرکے":"karke","دے":"de","دیتا":"deta","دیتی":"deti","دیتے":"dete","دیا":"diya","دی":"di","دیے":"diye","دینا":"dena","دیں":"dein","لینا":"lena","لیتا":"leta","لیا":"liya","لی":"li","لیں":"lein","لو":"lo","جاتا":"jata","جاتی":"jati","جاتے":"jate","گیا":"gaya","گئی":"gayi","گئے":"gaye","جانا":"jana","جائے":"jaye","جائیں":"jayein","جاؤ":"jao","آتا":"aata","آتی":"aati","آتے":"aate","آیا":"aaya","آئی":"aayi","آئے":"aaye","آنا":"aana","آئیں":"aayein","آؤ":"aao","رہا":"raha","رہی":"rahi","رہے":"rahe","رہنا":"rehna","رہیں":"rahein","رہو":"raho","سمجھ":"samajh","سمجھا":"samjha","سمجھنا":"samajhna","سمجھاؤ":"samjhao","سمجھائیں":"samjhayein","سمجھے":"samjhe","سمجھیں":"samjhein","سمجھو":"samjho","سمجھایا":"samjhaya","بتاؤ":"batao","بتائیں":"batayein","بتایا":"bataya","بتانا":"batana","بتا":"bata","بتائے":"bataye","دیکھ":"dekh","دیکھو":"dekho","دیکھا":"dekha","دیکھنا":"dekhna","دیکھے":"dekhe","دیکھیں":"dekhein","دکھایا":"dikhaya","سن":"sun","سنو":"suno","سنے":"sune","سنیں":"sunein","بول":"bol","بولو":"bolo","بولے":"bole","بولیں":"bolein","لکھ":"likh","لکھو":"likho","لکھا":"likha","لکھنا":"likhna","لکھے":"likhe","لکھیں":"likhein","پڑھ":"parh","پڑھو":"parho","پڑھنا":"parhna","پڑھے":"parhe","پڑھیں":"parhein","سیکھ":"seekh","سیکھنا":"seekhna","سیکھو":"seekho","استعمال":"istemal","چل":"chal","چلتا":"chalta","چلانا":"chalana","چلو":"chalo","چلے":"chale","چلیں":"chalein","بنانا":"banana","بنتا":"banta","بنایا":"banaya","بنے":"bane","چاہیے":"chahiye","چاہتا":"chahta","چاہتی":"chahti","چاہتے":"chahte","چاہے":"chahe","چاہیں":"chahein","مل":"mil","ملتا":"milta","ملتی":"milti","ملے":"mile","ملا":"mila","ملنا":"milna","رکھ":"rakh","رکھنا":"rakhna","رکھا":"rakha","رکھیں":"rakhein","شروع":"shuru","ختم":"khatam","سکتا":"sakta","سکتی":"sakti","سکتے":"sakte","سکا":"saka","سکی":"saki","سکے":"sake","لگا":"laga","لگتا":"lagta","لگتی":"lagti","لگے":"lage","لگانا":"lagana","نکال":"nikaal","نکالنا":"nikalna","ڈال":"daal","ڈالنا":"dalna","ڈالیں":"dalein","بھیج":"bhej","بھیجنا":"bhejna","بھیجا":"bheja","بھیجیں":"bhejein","بھیجتا":"bhejta","کھول":"khol","کھولنا":"kholna","کھولا":"khola","بند":"band","دبائیں":"dabayein","دباؤ":"dabao","منتخب":"muntakhab","کھائے":"khaye","کھائیں":"khayein","کھاؤ":"khao","کھانا":"khana","پئے":"piye","پیئیں":"piyein","پیو":"piyo","پینا":"peena","سوئے":"soye","سوئیں":"soyein","سونا":"sona","اٹھ":"uth","اٹھو":"utho","اٹھنا":"uthna","اٹھا":"utha","بیٹھ":"baith","بیٹھو":"baitho","بیٹھنا":"baithna","بیٹھا":"baitha","کھڑا":"khara","کھڑے":"khare","کھڑی":"khari","رک":"ruk","رکو":"ruko","رکنا":"rukna","رکا":"ruka","رکی":"ruki","کھیل":"khel","کھیلنا":"khelna","کھیلو":"khelo","کھیلے":"khele","ہنس":"hans","ہنسنا":"hansna","ہنسی":"hansi","رونا":"rona","رویا":"roya","مسکرا":"muskura","مسکرانا":"muskurana","مسکراہٹ":"muskurahat","یاد":"yaad","بھول":"bhool","خیال":"khayal","سوچ":"soch","آسان":"aasan","مشکل":"mushkil","اچھا":"acha","اچھی":"achi","اچھے":"ache","برا":"bura","بڑا":"bara","بڑی":"bari","بڑے":"bare","چھوٹا":"chhota","چھوٹی":"chhoti","نیا":"naya","نئی":"nayi","نئے":"naye","پرانا":"purana","صحیح":"sahi","غلط":"ghalat","درست":"durust","اہم":"aham","ضروری":"zaroori","ممکن":"mumkin","آخری":"aakhri","پہلا":"pehla","پہلی":"pehli","دوسرا":"doosra","دوسری":"doosri","دوسرے":"doosre","تیسرا":"teesra","زیادہ":"zyada","کم":"kam","بہت":"bohat","تھوڑا":"thora","تھوڑی":"thori","پورا":"poora","پوری":"poori","سارا":"sara","ساری":"sari","تمام":"tamam","الگ":"alag","ٹھیک":"theek","خاص":"khaas","عام":"aam","سادہ":"saada","تیز":"tez","سست":"sust","مضبوط":"mazboot","کمزور":"kamzor","خوبصورت":"khoobsurat","صاف":"saaf","گرم":"garam","ٹھنڈا":"thanda","سردی":"sardi","گرمی":"garmi","موسم":"mausam","لمبا":"lamba","لمبی":"lambi","اونچا":"uncha","موٹا":"mota","پتلا":"patla","بھاری":"bhari","ہلکا":"halka","قریب":"qareeb","دور":"door","پاس":"paas","آگے":"aage","دائیں":"daayein","بائیں":"baayein","سیدھا":"seedha","الٹا":"ulta","کالا":"kala","کالی":"kali","سفید":"safed","سرخ":"surkh","نیلا":"neela","نیلی":"neeli","ہرا":"hara","پیلا":"peela","پیلی":"peeli","رنگ":"rang","ایک":"aik","دو":"do","تین":"teen","چار":"chaar","پانچ":"paanch","چھ":"chhe","سات":"saat","آٹھ":"aath","نو":"nau","دس":"das","وقت":"waqt","دن":"din","رات":"raat","تاریخ":"tareekh","سال":"saal","مہینہ":"mahina","ہفتہ":"hafta","صبح":"subah","شام":"shaam","روز":"roz","روزانہ":"rozana","زندگی":"zindagi","دنیا":"duniya","انسان":"insaan","آدمی":"aadmi","لڑکا":"larka","لڑکی":"larki","طالب":"taalib","علم":"ilm","استاد":"ustaad","کتاب":"kitaab","سوال":"sawaal","جواب":"jawaab","مثال":"misaal","طریقہ":"tareeqa","وجہ":"wajah","مطلب":"matlab","معنی":"maani","لفظ":"lafz","جملہ":"jumla","زبان":"zubaan","اردو":"urdu","انگریزی":"angrezi","کام":"kaam","چیز":"cheez","چیزیں":"cheezein","جگہ":"jagah","حصہ":"hissa","طرف":"taraf","صورت":"soorat","حالت":"haalat","قسم":"qism","تعداد":"tadaad","قیمت":"qeemat","پیسے":"paise","روپے":"rupay","بازار":"bazaar","دکان":"dukaan","نام":"naam","گھر":"ghar","شہر":"sheher","ملک":"mulk","پاکستان":"Pakistan","یونیورسٹی":"university","کلاس":"class","موضوع":"mauzoo","بات":"baat","باتیں":"baatein","پانی":"paani","چائے":"chai","دوست":"dost","دوستوں":"doston","بھائی":"bhai","بہن":"behan","والد":"walid","والدہ":"walida","امی":"ammi","ابو":"abu","خاندان":"khandaan","لوگ":"log","عورت":"aurat","مرد":"mard","بچہ":"bacha","بچے":"bache","بچوں":"bachon","صحت":"sehat","بیمار":"bimar","بیماری":"bimari","دوائی":"dawai","ڈاکٹر":"doctor","ہسپتال":"haspatal","درد":"dard","بخار":"bukhar","سفر":"safar","گاڑی":"gaari","سڑک":"sarak","راستہ":"rasta","منزل":"manzil","جہاز":"jahaz","ٹرین":"train","بس":"bus","دل":"dil","دماغ":"dimagh","آنکھ":"aankh","ہاتھ":"haath","پاؤں":"paon","سر":"sar","عقل":"aql","شکریہ":"shukriya","مہربانی":"mehrbani","معاف":"maaf","معذرت":"mazrat","خوش":"khush","خوشی":"khushi","غم":"gham","غصہ":"ghussa","محبت":"mohabbat","نفرت":"nafrat","کامیابی":"kamyabi","کامیاب":"kamyab","ناکامی":"nakami","محنت":"mehnat","کوشش":"koshish","ارادہ":"irada","مقصد":"maqsad","خواب":"khwab","امید":"umeed","یقین":"yaqeen","اعتماد":"aitmaad","معلوم":"maloom","پتہ":"pata","خبر":"khabar","اطلاع":"ittila","اعلان":"elaan","السلام":"assalam","علیکم":"alaikum","اللہ":"Allah","مدد":"madad","ضرورت":"zaroorat","حال":"haal","پڑھائی":"parhai","امتحان":"imtihan","نتیجہ":"nateeja","نمبر":"number","نمبروں":"numberon","گریڈ":"grade","سبق":"sabaq","لیکچر":"lecture","نوٹس":"notes","اسائنمنٹ":"assignment","پریزنٹیشن":"presentation","پروجیکٹ":"project","حرف":"harf","عدد":"adad","جمع":"jama","تفریق":"tafreeq","ضرب":"zarb","تقسیم":"taqseem","حساب":"hisaab","ریاضی":"riyazi","سائنس":"science","فزکس":"physics","کیمسٹری":"chemistry","بجلی":"bijli","وولٹیج":"voltage","کرنٹ":"current","سرکٹ":"circuit","بیٹری":"battery","بلب":"bulb","تار":"taar","جیت":"jeet","ہار":"haar","ٹیم":"team","کرکٹ":"cricket","فٹبال":"football","کوڈ":"code","پروگرام":"program","کمپیوٹر":"computer","موبائل":"mobile","فائل":"file","تصویر":"tasveer","ویڈیو":"video","غلطی":"ghalti","مسئلہ":"masla","حل":"hal","فنکشن":"function","آبجیکٹ":"object","لوپ":"loop","ایرے":"array","سٹرنگ":"string","انٹیجر":"integer","کریکٹر":"character","پوائنٹر":"pointer","انٹرفیس":"interface","ڈیٹا":"data","سسٹم":"system","سافٹویئر":"software","ہارڈویئر":"hardware","کیبورڈ":"keyboard","ماؤس":"mouse","مانیٹر":"monitor","پرنٹر":"printer","کیمرہ":"camera","اسپیکر":"speaker","ہیڈفون":"headphone","چارجر":"charger","کیبل":"cable","وائیفائی":"wifi","نیٹ":"net","سرور":"server","کلائنٹ":"client","براؤزر":"browser","گوگل":"google","یوٹیوب":"youtube","انسٹاگرام":"instagram","چیٹ":"chat","میسج":"message","ایمیل":"email","پاسورڈ":"password","یوزر":"user","لاگان":"login","اکاؤنٹ":"account","پروفائل":"profile","سیٹنگ":"setting","سیٹنگز":"settings","نوٹیفکیشن":"notification","اپڈیٹ":"update","ورژن":"version","فیچر":"feature","بگ":"bug","ایرر":"error","وارننگ":"warning","آؤٹپٹ":"output","انپٹ":"input","رزلٹ":"result","ٹیسٹ":"test","کوئز":"quiz","آپشن":"option","بٹن":"button","سکرین":"screen","فون":"phone","انٹرنیٹ":"internet","ویب":"web","ایپ":"app","لنک":"link","ڈاؤنلوڈ":"download","اپلوڈ":"upload","انسٹال":"install"};
+  var suffixes = [["وں","on"],["یں","ein"],["اں","an"],["تا","ta"],["تی","ti"],["تے","te"],["نا","na"],["نی","ni"],["نے","ne"],["گا","ga"],["گی","gi"],["گے","ge"],["یا","ya"],["وا","wa"],["وی","wi"],["وے","we"],["ئے","e"],["یی","i"]];
+  var map = {"ب":"b","پ":"p","ت":"t","ٹ":"t","ث":"s","ج":"j","چ":"ch","ح":"h","خ":"kh","د":"d","ڈ":"d","ذ":"z","ر":"r","ڑ":"r","ز":"z","ژ":"zh","س":"s","ش":"sh","ص":"s","ض":"z","ط":"t","ظ":"z","غ":"gh","ف":"f","ق":"q","ک":"k","گ":"g","ل":"l","م":"m","ن":"n","ں":"n","ھ":"h","ء":"","ؤ":"o","ئ":"i","َ":"a","ِ":"i","ُ":"u","ْ":"","ٰ":"a","ً":"","ٌ":"","ٍ":"","ٓ":"","ٔ":"","ٕ":"","ك":"k","ي":"i","ى":"i","ة":"a","ٱ":"a","۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9","٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9"};
+  function letters(w){
+    var out = "";
+    for(var i = 0; i < w.length; i++){
+      var ch = w[i];
+      if(ch === "ّ"){ var m = out.match(/([bcdfghjklmnpqrstvwxyz])$/); if(m) out += m[1]; continue; }
+      if(ch === "ا"){ out += (i === 0 ? "a" : "aa"); continue; }
+      if(ch === "آ"){ out += "aa"; continue; }
+      if(ch === "و"){ out += (i === 0 ? "w" : "o"); continue; }
+      if(ch === "ی"){ out += (i === 0 ? "y" : (i === w.length - 1 ? "i" : "ee")); continue; }
+      if(ch === "ے"){ out += "e"; continue; }
+      if(ch === "ہ"){ out += (i === w.length - 1 && w.length > 1 ? "a" : "h"); continue; }
+      if(ch === "ع"){ out += (i === 0 ? "a" : ""); continue; }
+      out += map.hasOwnProperty(ch) ? map[ch] : ch;
+    }
+    return out;
+  }
+  function wordRoman(w){
+    if(dict[w]) return dict[w];
+    for(var i = 0; i < suffixes.length; i++){
+      var suf = suffixes[i][0];
+      if(w.length > suf.length + 1 && w.slice(w.length - suf.length) === suf){
+        var stem = w.slice(0, w.length - suf.length);
+        return (dict[stem] || letters(stem)) + suffixes[i][1];
+      }
+    }
+    return letters(w);
+  }
+  var punct = {"۔":". ","؟":"? ","،":", ","؛":"; "};
+  return String(t || "").replace(/[\u200c\u200d]/g, "").split(/(\s+)/).map(function(part){
+    if(!part || /^\s+$/.test(part)) return part;
+    var m = part.match(/^([\(\[\{"']*)(.*?)([۔؟،؛\.\?\!,:;\)\]\}"']*)$/);
+    if(!m) return part;
+    var core = m[2] ? wordRoman(m[2]) : "";
+    var tail = m[3].split("").map(function(c){ return punct[c] || c; }).join("");
+    return m[1] + core + tail;
+  }).join("").replace(/\s+/g, " ").replace(/\s+([.,?!:;])/g, "$1").trim();
 }
-function speakChunksNative(chunks, voice, lang, btn){
+function speakChunksNative(chunks, voice, lang, btn, rate){
   var doneCount = 0;
   function finishOne(){
     doneCount++;
@@ -4229,7 +4269,7 @@ function speakChunksNative(chunks, voice, lang, btn){
     var u = new SpeechSynthesisUtterance(chunk);
     u.lang = voice ? voice.lang : lang;
     if(voice) u.voice = voice;
-    u.rate = 0.98;
+    u.rate = rate || 0.98;
     u.onend = finishOne; u.onerror = finishOne;
     speechSynthesis.speak(u);
   });
@@ -4249,39 +4289,6 @@ function chunkText(clean, maxLen){
   if(rest) chunks.push(rest);
   return chunks.filter(function(c){ return c; });
 }
-/* Online Urdu voice (Google Translate TTS) for devices with no Urdu voice */
-function speakUrduOnline(clean, btn){
-  var chunks = chunkText(clean, 180);
-  var token = ++ttsToken, idx = 0, failures = 0;
-  function next(){
-    if(token !== ttsToken || speakingBtn !== btn) return;
-    if(idx >= chunks.length){ stopSpeaking(); return; }
-    var chunk = chunks[idx++];
-    ttsAudio = new Audio("https://translate.google.com/translate_tts?ie=UTF-8&tl=ur&client=tw-ob&q=" + encodeURIComponent(chunk));
-    ttsAudio.onended = next;
-    ttsAudio.onerror = function(){
-      failures++;
-      if(failures >= 2){
-        /* Online voice unreachable: speak Roman transliteration instead */
-        if(token !== ttsToken || speakingBtn !== btn) return;
-        var roman = urduToRoman(clean);
-        if(roman && window.speechSynthesis){
-          var voices = [];
-          try{ voices = speechSynthesis.getVoices() || []; }catch(e){}
-          var v = null;
-          for(var i = 0; i < voices.length; i++)
-            if(String(voices[i].lang || "").toLowerCase().indexOf("hi") === 0){ v = voices[i]; break; }
-          speakChunksNative(chunkText(roman, 220), v, "hi-IN", btn);
-        } else stopSpeaking();
-        return;
-      }
-      next();
-    };
-    var p = ttsAudio.play();
-    if(p && p.catch) p.catch(function(){ if(ttsAudio && ttsAudio.onerror) ttsAudio.onerror(); });
-  }
-  next();
-}
 function speakAnswer(text, btn){
   if(speakingBtn === btn){ stopSpeaking(); return; }
   stopSpeaking();
@@ -4289,7 +4296,7 @@ function speakAnswer(text, btn){
   if(!clean) return;
   var urduScript = hasUrduScript(clean);
   var roman = !urduScript && isRomanUrdu(clean);
-  if(!urduScript && !window.speechSynthesis){ alert("Sorry, voice is not supported in this browser."); return; }
+  if(!window.speechSynthesis){ alert("Sorry, voice is not supported in this browser."); return; }
   var voices = [];
   try{ if(window.speechSynthesis) voices = speechSynthesis.getVoices() || []; }catch(e){}
   function findVoice(prefix){
@@ -4301,13 +4308,12 @@ function speakAnswer(text, btn){
   btn.classList.add("speaking"); btn.textContent = "⏹";
   btn.title = "Stop voice"; btn.setAttribute("aria-label","Stop voice");
   if(urduScript){
-    var urVoice = findVoice("ur");
-    if(urVoice && window.speechSynthesis){
-      speakChunksNative(chunkText(clean, 220), urVoice, urVoice.lang, btn);
-    } else {
-      /* No Urdu voice on this device (common on Windows): online Urdu voice */
-      speakUrduOnline(clean, btn);
-    }
+    /* Speak Urdu script as Roman Urdu with the Hindi voice: the same path
+       that already sounds clear for Roman Urdu answers on his laptop.
+       (Native/online Urdu voices sounded unintelligible in live testing.) */
+    var romanText = urduToRoman(clean);
+    if(!romanText){ stopSpeaking(); return; }
+    speakChunksNative(chunkText(romanText, 220), findVoice("hi"), "hi-IN", btn, 0.95);
     return;
   }
   var voice = roman ? (findVoice("ur") || findVoice("hi")) : findVoice("en");
