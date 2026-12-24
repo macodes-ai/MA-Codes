@@ -5133,7 +5133,7 @@ function fetchProvider(p, messages, onChunk, opts){
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
     var timer = setTimeout(function(){ if(ctrl) ctrl.abort(); }, opts.timeout || p.timeout);
     var body = { model:p.model, messages:messages, stream:!!p.stream,
-      max_tokens: opts.maxTokens || 1500,
+      max_tokens: opts.maxTokens || 4000,
       temperature: (opts.temperature != null ? opts.temperature : 0.4) };
     fetch(p.url, {
       method:"POST",
@@ -5678,8 +5678,12 @@ function startQuiz(raw){
     if(row && row.parentNode) row.parentNode.removeChild(row);
   }
   function fetchFn(provider, msgs, temperature){
+    /* Live test 2026-12-24: pehla provider reasoning model hai — us ki
+       soch (reasoning) max_tokens mein ginni jati hai. 1200 par soch hi
+       saaray tokens kha jati thi, jawab khaali (finish=length) aata tha
+       aur test fail ho jata tha. Is liye 6000 tokens aur 90s timeout. */
     return fetchProvider(provider, msgs, function(){},
-      {temperature: temperature, timeout: 35000, maxTokens: 1200});
+      {temperature: temperature, timeout: 90000, maxTokens: 6000});
   }
   generateQuizQuestions(fetchFn, AI_PROVIDERS, attempts, function(){
     status.textContent = roman ? " Thoda wait karein, dobara try kar raha hoon..." : " One moment, trying again...";
