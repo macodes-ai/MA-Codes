@@ -4400,7 +4400,9 @@ function recordBot(bubble, text){
   var sessionFinals = 0;       /* final results already committed this session */
   var restartTimer = null;
   var restartDelay = 300;
-  var lang = "ur-PK";
+  /* Always English/Roman script (never Urdu script): en-IN handles a
+     South Asian accent and Roman Urdu/Hinglish in Latin letters. */
+  var lang = "en-IN";
 
   function joinText(a, b){
     a = String(a || ""); b = String(b || "").trim();
@@ -4435,6 +4437,9 @@ function recordBot(bubble, text){
     rec.interimResults = true;
     sessionFinals = 0;
     rec.onresult = function(ev){
+      /* Ignore late results after the user stopped the mic or sent the
+         message: they must never put the sent text back in the box. */
+      if(!wantListening) return;
       restartDelay = 300;
       /* Box was cleared from outside (message sent / new chat) while the
          mic stayed on: start fresh instead of restoring the old text. */
@@ -4462,7 +4467,7 @@ function recordBot(bubble, text){
         return;
       }
       if(ev.error === "language-not-supported" && lang !== "en-US"){
-        lang = "en-US";
+        lang = "en-US";   /* fallback, still Latin script */
       }
       /* no-speech / network / aborted etc.: onend fires next and the
          restart there keeps the mic alive while intent is on. */
@@ -4495,6 +4500,21 @@ function recordBot(bubble, text){
     interimText = "";
     lastRendered = input.value;
   });
+  /* Called by the send handler: sending ends dictation. Mic turns off,
+     recognition stops, and all transcript state is cleared so the sent
+     text cannot reappear in the emptied box. */
+  function stopVoiceForSend(){
+    setIntent(false);
+    if(restartTimer){ clearTimeout(restartTimer); restartTimer = null; }
+    baseText = "";
+    interimText = "";
+    lastRendered = "";
+    sessionFinals = 0;
+    if(rec){
+      try{ if(rec.abort) rec.abort(); else rec.stop(); }catch(e){}
+    }
+  }
+  window.stopVoiceInput = stopVoiceForSend;
   btn.addEventListener("click", function(){
     if(wantListening){
       /* Manual stop: keep everything in the box, interim words included. */
@@ -5107,11 +5127,14 @@ function renderTextBlock(container, text){
 function aiError(kind){
   var e = new Error(kind); e.kind = kind; return e;
 }
-function fetchProvider(p, messages, onChunk){
+function fetchProvider(p, messages, onChunk, opts){
+  opts = opts || {};
   return new Promise(function(resolve, reject){
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
-    var timer = setTimeout(function(){ if(ctrl) ctrl.abort(); }, p.timeout);
-    var body = { model:p.model, messages:messages, stream:!!p.stream, max_tokens:1500, temperature:0.4 };
+    var timer = setTimeout(function(){ if(ctrl) ctrl.abort(); }, opts.timeout || p.timeout);
+    var body = { model:p.model, messages:messages, stream:!!p.stream,
+      max_tokens: opts.maxTokens || 1500,
+      temperature: (opts.temperature != null ? opts.temperature : 0.4) };
     fetch(p.url, {
       method:"POST",
       headers:{ "Content-Type":"application/json" },
@@ -5279,49 +5302,116 @@ function isQuizRequest(raw){
      !/(kya|what|meaning|matlab)/.test(q)) return true;
   return false;
 }
-function parseQuizJson(text){
+/* Quiz wali Roman Urdu pehchan: "principle of communication ke topic pr
+   test lo mera" mein aam isRomanUrdu (3 nishaniyan) fail ho jata hai,
+   is liye quiz ke khaas alfaaz alag se dekho */
+function isRomanQuiz(raw){
+  if(isRomanUrdu(raw)) return true;
+  return /\b(test lo|test le lo|mera test|meri test|ke topic|topic pr|topic par|poochho|posho|mcqs do|mcqs bana|ek aur test|phir test|ab test|quiz lo|sawal poochho|wese hi)\b/i.test(String(raw || ""));
+}
+/* Request se asal topic nikalo: "principle of commuintation ke topic pr
+   test lo mera" -> "principle of commuintation" (ghalat spelling AI
+   khud samajh lega). Sirf "ab test lo" ho to khaali — phir aakhri
+   seekha hua topic istemal hota hai. */
+function extractQuizTopic(raw){
+  var t = " " + String(raw || "").toLowerCase()
+    .replace(/[^a-z0-9+# ]/g, " ").replace(/\s+/g, " ") + " ";
+  t = t.replace(/ (posho|pocho|pucho|pochho|posh) /g, " poochho ")
+       .replace(/ msqs /g, " mcqs ").replace(/ msq /g, " mcq ")
+       .replace(/ wase /g, " wese ").replace(/ pale /g, " pehle ");
+  var dropPhrases = ["take my test","take a quiz","give me a quiz","give me a test",
+    "test me","quiz me","ek aur test","another test","wese hi poochho","wese poochho",
+    "pehle jese","usi tarah poochho","aise hi poochho","phir poochho","aur mcqs",
+    "aur sawal","more mcqs","more questions","mcqs poochho","mcq poochho",
+    "sawal poochho","questions poochho","mujh se poochho","mujhse poochho",
+    "quiz poochho","quiz start","start quiz","test start","ke topic pr",
+    "ke topic par","ka topic pr","ki topic pr","topic pr","topic par",
+    "topic pe","ke bare mein","ke baare mein","par test","pr test","pe test"];
+  dropPhrases.forEach(function(ph){ t = t.split(" " + ph + " ").join(" "); });
+  var dropWords = {test:1,quiz:1,mcqs:1,mcq:1,lo:1,le:1,mera:1,meri:1,mere:1,
+    mujhe:1,mujh:1,ab:1,phir:1,ek:1,aur:1,topic:1,pr:1,par:1,pe:1,ke:1,ka:1,
+    ki:1,ko:1,poochho:1,do:1,bana:1,banao:1,banaa:1,start:1,karo:1,kar:1,
+    please:1,plz:1,mein:1,me:1,hi:1,wese:1,pehle:1,jese:1,usi:1,tarah:1,
+    aise:1,sawal:1,questions:1,question:1,take:1,my:1,give:1,another:1,
+    more:1,submit:1,tick:1,kaise:1,kase:1,on:1,about:1};
+  var words = t.trim().split(" ").filter(function(w){ return w && !dropWords[w]; });
+  var topic = words.join(" ").trim();
+  return topic.length >= 3 ? topic : "";
+}
+/* AI ka JSON aksar thoda bigra hota hai: code fences, aage peeche prose,
+   trailing commas, single quotes, baghair quotes ke keys, smart quotes.
+   Pehle jaisa hai waisa try karo, phir marammat karke. */
+function repairQuizJson(t){
+  var r = String(t)
+    .replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+  /* single-quoted strings -> double-quoted (andar ke " escape karke) */
+  r = r.replace(/'((?:[^'\\]|\\.)*)'/g, function(m, inner){
+    return '"' + inner.replace(/\\'/g, "'").replace(/"/g, '\\"') + '"';
+  });
+  /* baghair quotes ke keys: {question: -> {"question": */
+  r = r.replace(/([{,]\s*)([A-Za-z_][A-Za-z0-9_]*)\s*:/g, '$1"$2":');
+  /* trailing commas */
+  r = r.replace(/,\s*([}\]])/g, "$1");
+  return r;
+}
+function quizJsonCandidates(text){
   var t = String(text || "").replace(/```(?:json)?/gi, "").trim();
-  var start = t.indexOf("["), end = t.lastIndexOf("]");
-  var arr = null;
-  if(start !== -1 && end > start){
-    try{ arr = JSON.parse(t.slice(start, end + 1)); }catch(e){}
-  }
-  if(!arr){
-    var os = t.indexOf("{"), oe = t.lastIndexOf("}");
-    if(os !== -1 && oe > os){
-      try{
-        var obj = JSON.parse(t.slice(os, oe + 1));
-        arr = obj.questions || obj.mcqs || obj.quiz || null;
-      }catch(e){}
-    }
-  }
+  var out = [];
+  function add(x){ if(x && out.indexOf(x) === -1) out.push(x); }
+  var a = t.indexOf("["), b = t.lastIndexOf("]");
+  if(a !== -1 && b > a) add(t.slice(a, b + 1));
+  var c = t.indexOf("{"), d = t.lastIndexOf("}");
+  if(c !== -1 && d > c) add(t.slice(c, d + 1));
+  add(t);
+  var repaired = out.map(repairQuizJson);
+  repaired.forEach(add);
+  return out;
+}
+function normalizeQuizArray(arr){
   if(!Array.isArray(arr)) return null;
   var out = [];
   arr.forEach(function(item){
-    if(!item) return;
-    var question = item.question || item.q || "";
-    var options = item.options || item.choices || [];
+    if(!item || typeof item !== "object") return;
+    var question = item.question || item.q || item.text || item.title || "";
+    var options = item.options || item.choices || item.opts || [];
+    if(options && !Array.isArray(options) && typeof options === "object")
+      options = [options.A || options.a, options.B || options.b,
+                 options.C || options.c, options.D || options.d];
     if(!question || !Array.isArray(options) || options.length < 4) return;
-    options = options.slice(0, 4).map(function(o){ return String(o); });
+    options = options.slice(0, 4).map(function(o){ return String(o == null ? "" : o).trim(); });
+    if(options.some(function(o){ return !o; })) return;
     var correct = item.correctIndex;
     if(correct == null) correct = item.correct;
     if(correct == null) correct = item.answer;
+    if(correct == null) correct = item.correctAnswer;
     if(typeof correct === "string"){
-      var c = correct.trim();
-      if(/^[A-Da-d]$/.test(c)) correct = c.toUpperCase().charCodeAt(0) - 65;
-      else if(/^[0-3]$/.test(c)) correct = Number(c);
-      else correct = options.indexOf(c);
+      var cs = correct.trim();
+      if(/^[A-Da-d][).:]?$/.test(cs)) correct = cs.charAt(0).toUpperCase().charCodeAt(0) - 65;
+      else if(/^[0-3]$/.test(cs)) correct = Number(cs);
+      else correct = options.indexOf(cs);
     }
     correct = Number(correct);
     if(!(correct >= 0 && correct <= 3)) return;
     out.push({
-      question: String(question),
+      question: String(question).trim(),
       options: options,
       correctIndex: correct,
-      explanation: String(item.explanation || item.why || "")
+      explanation: String(item.explanation || item.why || item.reason || "")
     });
   });
   return out.length >= 3 ? out.slice(0, 5) : null;
+}
+function parseQuizJson(text){
+  var candidates = quizJsonCandidates(text);
+  for(var i = 0; i < candidates.length; i++){
+    var parsed = null;
+    try{ parsed = JSON.parse(candidates[i]); }catch(e){ continue; }
+    var arr = Array.isArray(parsed) ? parsed
+      : (parsed && (parsed.questions || parsed.mcqs || parsed.quiz || parsed.items)) || null;
+    var out = normalizeQuizArray(arr);
+    if(out) return out;
+  }
+  return null;
 }
 /* AI kabhi JSON ke bajaye plain text MCQs bhej deta hai (Q1... A) B) C) D)).
    Woh raw text kabhi final quiz nahi banta — yahan se parse karke wohi
@@ -5377,7 +5467,7 @@ function renderQuiz(bubble, questions, raw){
   questions = shuffleQuizOptions(questions);
   bubble.innerHTML = "";
   var urduScript = hasUrduScript(raw);
-  var roman = !urduScript && isRomanUrdu(raw);
+  var roman = !urduScript && isRomanQuiz(raw);
   bubble.appendChild(el("h2",null, urduScript ? "آپ کا ٹیسٹ 📝" : roman ? "Aap ka test 📝" : "Your Test 📝"));
   bubble.appendChild(el("p",null, urduScript
     ? "ہر سوال کا ایک آپشن منتخب کریں، پھر Submit دبائیں۔"
@@ -5465,113 +5555,155 @@ function renderQuiz(bubble, questions, raw){
     scrollDown();
   });
 }
+/* ---------- Quiz generation (robust) ----------
+   Teen koshishein, har dafa aasan prompt:
+   1) mukammal JSON  2) chhota JSON  3) plain-text MCQs (parseQuizText)
+   Har koshish mein saaray providers bari bari — ek ka bigra jawab
+   doosre ko rokta nahi. */
+function buildQuizAttempts(topic, context, langRule){
+  var topicRule = topic
+    ? "Make the test about this topic: \"" + topic + "\". The topic name may be misspelled (for example \"commuintation\" means \"communication\") - interpret it sensibly and test the intended topic. Do not ask for clarification."
+    : "Make the test about the LAST topic taught in this conversation:\n\n" + context;
+  var common = " Exactly 5 MCQs, each with exactly 4 options and only one correct option. " +
+    "Beginner level, short questions. " + langRule +
+    " Vary the position of the correct option across questions - do NOT always put it first. " +
+    "Numbering starts at 1 for this fresh test.";
+  return [
+    { temperature: 0.3, messages: [
+      {role:"system", content:"You make beginner-friendly MCQ tests for students. You reply with ONLY a JSON array, no other text, no markdown fences."},
+      {role:"user", content: topicRule + common +
+        " Reply with ONLY a JSON array in this exact shape: [{\"question\":\"...\",\"options\":[\"...\",\"...\",\"...\",\"...\"],\"correctIndex\":0,\"explanation\":\"one short line why\"}]" +
+        " correctIndex is 0-3. No text before or after the JSON."}
+    ]},
+    { temperature: 0.1, messages: [
+      {role:"system", content:"Reply with ONLY JSON. No explanation text outside the JSON."},
+      {role:"user", content: topicRule + common +
+        " Keep every question and option very short. Reply ONLY like: [{\"question\":\"...\",\"options\":[\"a\",\"b\",\"c\",\"d\"],\"correctIndex\":1}]"}
+    ]},
+    { temperature: 0.2, messages: [
+      {role:"system", content:"You make simple MCQ tests in plain text."},
+      {role:"user", content: topicRule + common +
+        " Reply in exactly this plain-text format, nothing else:\n" +
+        "Q1. question\nA) option\nB) option\nC) option\nD) option\nAnswer: B\n\n" +
+        "Q2. question\nA) option\nB) option\nC) option\nD) option\nAnswer: A\n\n" +
+        "(continue the same way up to Q5)"}
+    ]}
+  ];
+}
+function parseQuizResponse(full){
+  return parseQuizJson(full) || parseQuizText(full);
+}
+/* plain-text MCQs ke sahi jawab maloom na hon to AI se sirf letters */
+function askQuizAnswers(fetchFn, providers, questions){
+  var list = questions.map(function(item, i){
+    return (i + 1) + ". " + item.question + "\n" +
+      item.options.map(function(o, oi){ return "ABCD"[oi] + ") " + o; }).join("\n");
+  }).join("\n\n");
+  var msgs = [
+    {role:"system", content:"You answer MCQs. You reply with ONLY a JSON array of letters, no other text."},
+    {role:"user", content:"For each MCQ below, give the letter (A, B, C or D) of the correct option. Reply with ONLY a JSON array of exactly " +
+      questions.length + " letters, like [\"B\",\"A\",\"C\",\"D\",\"A\"].\n\n" + list}
+  ];
+  function tryAt(i){
+    if(i >= providers.length) return Promise.resolve(null);
+    return fetchFn(providers[i], msgs, 0.1).then(function(full){
+      var letters = String(full || "").toUpperCase().match(/[A-D]/g);
+      if(letters && letters.length >= questions.length){
+        questions.forEach(function(item, qi){ item.correctIndex = letters[qi].charCodeAt(0) - 65; });
+        return questions;
+      }
+      return tryAt(i + 1);
+    }, function(){ return tryAt(i + 1); });
+  }
+  return tryAt(0);
+}
+function generateQuizQuestions(fetchFn, providers, attempts, onRetry, delayMs){
+  if(delayMs == null) delayMs = 600;
+  function wait(){ return new Promise(function(res){ setTimeout(res, delayMs); }); }
+  function tryLevel(level){
+    if(level >= attempts.length) return Promise.resolve(null);
+    if(level > 0 && onRetry) onRetry(level);
+    function tryProvider(i){
+      if(i >= providers.length)
+        return (level + 1 < attempts.length ? wait() : Promise.resolve())
+          .then(function(){ return tryLevel(level + 1); });
+      return fetchFn(providers[i], attempts[level].messages, attempts[level].temperature)
+        .then(function(full){
+          var questions = parseQuizResponse(full);
+          if(!questions) return tryProvider(i + 1);
+          if(questions.every(function(item){ return item.correctIndex >= 0; }))
+            return questions;
+          return askQuizAnswers(fetchFn, providers, questions).then(function(withAnswers){
+            return withAnswers || tryProvider(i + 1);
+          });
+        }, function(){ return tryProvider(i + 1); });
+    }
+    return tryProvider(0);
+  }
+  return tryLevel(0);
+}
 function startQuiz(raw){
   if(busy) return;
-  var hasTopic = chatHistory.some(function(m){ return m.role === "assistant"; });
-  if(!hasTopic){
-    var urduScript0 = hasUrduScript(raw);
-    var roman0 = !urduScript0 && isRomanUrdu(raw);
+  var topic = extractQuizTopic(raw);
+  var hasHistory = chatHistory.some(function(m){ return m.role === "assistant"; });
+  var urduScript = hasUrduScript(raw);
+  var roman = !urduScript && isRomanQuiz(raw);
+  if(!topic && !hasHistory){
     botReply(function(b){
-      renderText(b, urduScript0 ? "پہلے موضوع سیکھیں" : roman0 ? "Pehle topic seekhein" : "Learn a topic first",
-        [urduScript0
-          ? "پہلے کوئی موضوع سیکھ لیں، پھر کہیں ”اب ٹیسٹ لو“ — ٹیسٹ اسی موضوع پر ہوگا۔ نیچے سے کوئی موضوع منتخب کریں یا اپنا سوال لکھیں۔"
-          : roman0
-            ? "Pehle koi topic seekh lein, phir kahein \"ab test lo\" — test usi topic par hoga. Neeche se koi topic choose karein ya apna sawal likhein."
-            : "First learn a topic, then say \"take my test\" — the test will be about that topic. Pick a topic below or type your question."],
+      renderText(b, urduScript ? "پہلے موضوع سیکھیں" : roman ? "Pehle topic seekhein" : "Learn a topic first",
+        [urduScript
+          ? "پہلے کوئی موضوع سیکھ لیں، پھر کہیں ”اب ٹیسٹ لو“ — یا موضوع کا نام لکھ کر کہیں، جیسے ”inheritance کے topic پر test lo“۔"
+          : roman
+            ? "Pehle koi topic seekh lein, phir kahein \"ab test lo\" — ya topic ka naam likh kar kahein, jaise \"inheritance ke topic pr test lo\"."
+            : "First learn a topic, then say \"take my test\" — or name the topic, like \"test me on inheritance\"."],
         quickChips());
     });
     return;
   }
   setBusy(true);
   var bubble = showTyping();
-  var status = el("span","thinking"," Making your test...");
+  var status = el("span","thinking", roman ? " Aap ka test bana raha hoon..." : " Making your test...");
   bubble.appendChild(status);
-  var urduScript = hasUrduScript(raw);
-  var roman = !urduScript && isRomanUrdu(raw);
   var langRule = urduScript
     ? "Write the questions, options and explanations in simple Urdu script."
     : roman
-      ? "Write the questions, options and explanations in easy Roman Urdu (Latin script), mixing common English coding terms where natural."
+      ? "Write the questions, options and explanations in easy Roman Urdu (Latin script), mixing common English terms where natural."
       : "Write the questions, options and explanations in simple English.";
   var context = chatHistory.slice(-6).map(function(m){
     return (m.role === "user" ? "Student: " : "MA Codes: ") + String(m.content).slice(0, 800);
   }).join("\n\n");
-  var messages = [
-    {role:"system", content:"You make beginner-friendly MCQ tests for students. You reply with ONLY a JSON array, no other text, no markdown fences."},
-    {role:"user", content:"Here is the recent lesson conversation:\n\n" + context +
-      "\n\nMake a test of exactly 5 MCQs about the LAST topic taught in this conversation. " + langRule +
-      " Each question must have exactly 4 options, only one correct. Keep questions short and suitable for a beginner student. " +
-      "Reply with ONLY a JSON array in this exact shape: [{\"question\":\"...\",\"options\":[\"...\",\"...\",\"...\",\"...\"],\"correctIndex\":0,\"explanation\":\"one short line why\"}] " +
-      "correctIndex is the index (0-3) of the correct option. Vary the position of the correct option across questions - do NOT always put it first. This is a fresh test: numbering restarts at 1, never continue numbering from earlier questions. Do not add any text before or after the JSON."}
-  ];
+  var attempts = buildQuizAttempts(topic, context, langRule);
   function cleanup(){
     var row = bubble.parentNode;
     if(row && row.parentNode) row.parentNode.removeChild(row);
   }
-  function failQuiz(){
+  function fetchFn(provider, msgs, temperature){
+    return fetchProvider(provider, msgs, function(){},
+      {temperature: temperature, timeout: 35000, maxTokens: 1200});
+  }
+  generateQuizQuestions(fetchFn, AI_PROVIDERS, attempts, function(){
+    status.textContent = roman ? " Thoda wait karein, dobara try kar raha hoon..." : " One moment, trying again...";
+  }).then(function(questions){
     cleanup();
     setBusy(false);
-    var b2 = addBotShell();
-    renderText(b2, urduScript ? "معذرت" : roman ? "Maazrat" : "Sorry",
-      [urduScript
-        ? "ٹیسٹ نہیں بن سکا۔ ایک منٹ بعد دوبارہ ”ٹیسٹ لو“ لکھ کر کوشش کریں۔"
-        : roman
-          ? "Test nahi ban saka. Ek minute baad dobara \"test lo\" likh kar try karein."
-          : "I could not make the test just now. Please try again in a minute by saying \"take my test\"."],
-      quickChips());
-  }
-  function succeedQuiz(questions){
-    cleanup();
-    setBusy(false);
-    var b2 = addBotShell();
-    pushHistory("user", raw);
-    renderQuiz(b2, questions.slice(0, 5), raw);
-  }
-  function retryOrFail(retriesLeft){
-    if(retriesLeft > 0){
-      var stricter = messages.concat([{role:"user", content:
-        "Your previous reply was not valid JSON. Reply with ONLY the JSON array of exactly 5 MCQs, starting with [ and ending with ]. No numbering, no plain-text questions, no A) B) C) D) list, no other text."}]);
-      attempt(AI_PROVIDERS.slice(), retriesLeft - 1, stricter);
-    } else failQuiz();
-  }
-  /* plain-text MCQs parse ho gaye magar sahi jawab maloom nahi:
-     AI se sirf jawab ke letters poochho, raw text kabhi mat dikhao */
-  function askAnswers(questions, providersLeft, retriesLeft){
-    if(!providersLeft.length){ retryOrFail(retriesLeft); return; }
-    var list = questions.map(function(item, i){
-      return (i + 1) + ". " + item.question + "\n" +
-        item.options.map(function(o, oi){ return "ABCD"[oi] + ") " + o; }).join("\n");
-    }).join("\n\n");
-    var msgs = [
-      {role:"system", content:"You answer MCQs. You reply with ONLY a JSON array of letters, no other text."},
-      {role:"user", content:"For each MCQ below, give the letter (A, B, C or D) of the correct option. Reply with ONLY a JSON array of exactly " +
-        questions.length + " letters, like [\"B\",\"A\",\"C\",\"D\",\"A\"].\n\n" + list}
-    ];
-    fetchProvider(providersLeft[0], msgs, function(){}).then(function(full){
-      var letters = String(full || "").toUpperCase().match(/[A-D]/g);
-      if(letters && letters.length >= questions.length){
-        questions.forEach(function(item, i){ item.correctIndex = letters[i].charCodeAt(0) - 65; });
-        succeedQuiz(questions);
-      } else askAnswers(questions, providersLeft.slice(1), retriesLeft);
-    }, function(){ askAnswers(questions, providersLeft.slice(1), retriesLeft); });
-  }
-  function attempt(providersLeft, retriesLeft, msgs){
-    if(!providersLeft.length){ retryOrFail(retriesLeft); return; }
-    fetchProvider(providersLeft[0], msgs, function(){}).then(function(full){
-      var questions = parseQuizJson(full);
-      if(questions){ succeedQuiz(questions); return; }
-      var textQs = parseQuizText(full);
-      if(textQs){
-        if(textQs.every(function(item){ return item.correctIndex >= 0; })) succeedQuiz(textQs);
-        else askAnswers(textQs, AI_PROVIDERS.slice(), retriesLeft);
-        return;
-      }
-      retryOrFail(retriesLeft);
-    }, function(){
-      attempt(providersLeft.slice(1), retriesLeft, msgs);
-    });
-  }
-  attempt(AI_PROVIDERS.slice(), 1, messages);
+    if(questions && questions.length){
+      var b2 = addBotShell();
+      pushHistory("user", raw);
+      renderQuiz(b2, questions.slice(0, 5), raw);
+    } else {
+      var b3 = addBotShell();
+      renderText(b3, urduScript ? "معذرت" : roman ? "Maazrat" : "Sorry",
+        [urduScript
+          ? "ٹیسٹ اس وقت نہیں بن سکا۔ تھوڑی دیر بعد دوبارہ کوشش کریں — موضوع کا نام لکھ کر کہیں، جیسے ”loops کے topic پر test lo“۔"
+          : roman
+            ? "Test is waqt nahi ban saka. Thodi dair baad dobara try karein — topic ka naam likh kar kahein, jaise \"" +
+              (topic || "loops") + " ke topic pr test lo\"."
+            : "I could not make the test just now. Please try again in a minute, naming the topic, like \"test me on " +
+              (topic || "loops") + "\"."],
+        []);
+    }
+    scrollDown();
+  });
 }
 
 /* ---------- Matching ---------- */
@@ -5979,6 +6111,9 @@ form.addEventListener("submit", function(ev){
   var text = input.value.trim();
   if(busy) return;
   if(!text && !pendingMedia) return;
+  /* Sending turns the mic off and clears voice state, so the dictated
+     text does not come back into the box after it is sent. */
+  if(typeof window.stopVoiceInput === "function") window.stopVoiceInput();
   input.value = "";
   input.style.height = "auto";
   if(pendingMedia){
