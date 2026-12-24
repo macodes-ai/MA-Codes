@@ -5281,21 +5281,62 @@ function askAI(raw){
    MCQs usi aakhri topic par bante hain, options par tick lagta hai,
    Submit ke baad score aur har jawab ki wajah milti hai. */
 var lastQuizRaw = null; /* aakhri quiz request — follow-up "wese hi poochho" isi par banta hai */
+var lastQuizTopic = ""; /* aakhri quiz ka topic — "English mein bana kar do" usi topic par dobara banta hai */
+/* Quiz request ki aam ghalat spellings theek karo:
+   "Posho Msqs", "wase Posho", "Pale Jese", "banakar", "bna do" */
+function quizNorm(raw){
+  return norm(raw)
+    .replace(/ msqs /g," mcqs ").replace(/ msq /g," mcq ")
+    .replace(/ (posho|pocho|pucho|pochho|pooch|posh) /g," poochho ")
+    .replace(/ wase /g," wese ").replace(/ pale /g," pehle ")
+    .replace(/ ase /g," aise ").replace(/ kase /g," kaise ")
+    .replace(/ (banakar|bnakar|banaakar) /g," bana kar ")
+    .replace(/ (banado|bnado|banaado) /g," bana do ")
+    .replace(/ (bna|banaa) /g," bana ")
+    .replace(/ (krdo|kardo) /g," kar do ");
+}
+/* Student test ki language badalna chahta hai? "English mein bana kar do",
+   "urdu mein bana do", "roman urdu mein" — jawab: "en" / "ur" / "roman" / null.
+   Roman pehle check karo, warna "roman urdu" sirf urdu samjha jayega. */
+function quizLanguageRequest(raw){
+  var s = String(raw || "");
+  if(/رومن/.test(s)) return "roman";
+  if(/انگریزی/.test(s)) return "en";
+  if(/اردو/.test(s)) return "ur";
+  var q = quizNorm(s);
+  if(/ roman( urdu)? /.test(q)) return "roman";
+  if(/ (english|angrezi|angraizi|inglish) /.test(q)) return "en";
+  if(/ urdu /.test(q)) return "ur";
+  return null;
+}
 function isQuizRequest(raw){
-  if(hasUrduScript(raw))
-    return /(ٹیسٹ لو|میرا ٹیسٹ|کوئز|ایم سی کیو|سوال پوچھو|ٹیسٹ شروع|ایک اور ٹیسٹ|ویسے ہی پوچھو|اور سوال)/.test(raw);
-  var q = norm(raw);
-  /* aam ghalat spellings theek karo: "Posho Msqs", "wase Posho", "Pale Jese" */
-  q = q.replace(/ msqs /g," mcqs ").replace(/ msq /g," mcq ")
-       .replace(/ (posho|pocho|pucho|pochho|pooch|posh) /g," poochho ")
-       .replace(/ wase /g," wese ").replace(/ pale /g," pehle ")
-       .replace(/ ase /g," aise ").replace(/ kase /g," kaise ");
-  var phrases = ["test lo","test le lo","mera test","ab test","phir test","test start","quiz lo","quiz karo","quiz poochho","quiz start","start quiz","mcqs poochho","mcq poochho","mcqs do","mcqs bana","quiz bana","test bana","sawal poochho","questions poochho","mujh se poochho","mujhse poochho","test me","quiz me","take my test","take a quiz","give me a quiz","give me a test","ek aur test","another test","aur mcqs","aur sawal","more mcqs","more questions","phir poochho","wese hi poochho","wese poochho","pehle jese","usi tarah poochho","aise hi poochho"];
+  if(hasUrduScript(raw)){
+    if(/(ٹیسٹ لو|میرا ٹیسٹ|کوئز|ایم سی کیو|سوال پوچھو|ٹیسٹ شروع|ایک اور ٹیسٹ|ویسے ہی پوچھو|اور سوال)/.test(raw)) return true;
+    /* quiz ke baad language badlo / dobara banao: "انگریزی میں بنا کر دو" */
+    if(lastQuizRaw && quizLanguageRequest(raw) &&
+       /(بنا|دو|دیں|ٹیسٹ|کوئز|میں)/.test(raw)) return true;
+    if(lastQuizRaw && /(دوبارہ بنا|پھر سے بنا|بنا کر دو|بنا دو)/.test(raw)) return true;
+    return false;
+  }
+  var q = quizNorm(raw);
+  var phrases = ["test lo","test le lo","mera test","ab test","phir test","test start","quiz lo","quiz karo","quiz poochho","quiz start","start quiz","mcqs poochho","mcq poochho","mcqs do","mcqs bana","quiz bana","test bana","test do","quiz do","test de do","quiz de do","mcqs de do","english mein test","english me test","urdu mein test","urdu me test","sawal poochho","questions poochho","mujh se poochho","mujhse poochho","test me","quiz me","take my test","take a quiz","give me a quiz","give me a test","ek aur test","another test","aur mcqs","aur sawal","more mcqs","more questions","phir poochho","wese hi poochho","wese poochho","pehle jese","usi tarah poochho","aise hi poochho"];
   if(phrases.some(function(p){ return q.indexOf(" " + p + " ") !== -1 || q.indexOf(" " + p) !== -1; })) return true;
   if(/ poochho .* (mcqs?|sawal|test|quiz) /.test(q)) return true;
   if(/ (mcqs?|sawal) .* poochho /.test(q)) return true;
+  var qWords = q.trim().split(" ").filter(Boolean);
+  /* quiz ke baad language badlo: "English mein bana kar do na",
+     "english me do", "urdu mein bana do", "roman urdu mein" —
+     wohi test tick + Submit ke saath nayi language mein banta hai,
+     plain text kabhi nahi */
+  if(lastQuizRaw && quizLanguageRequest(raw) && qWords.length <= 10 &&
+     /( bana | banao | do | dein | test | quiz | mcqs? | mein | me )/.test(q)) return true;
+  /* quiz ke baad dobara banao: "bana kar do", "dobara bana do" —
+     lekin program/code banana alag kaam hai, woh quiz nahi */
+  if(lastQuizRaw && qWords.length <= 8 &&
+     /( bana kar do | bana do | banao | dobara bana | phir se bana )/.test(q) &&
+     !/( program | code | website | web | app | page | cv )/.test(q)) return true;
   /* quiz ke baad follow-up: "submit kaise karun", "wese hi", sirf "poochho" */
-  if(lastQuizRaw && q.trim().split(" ").filter(Boolean).length <= 8 &&
+  if(lastQuizRaw && qWords.length <= 8 &&
      /( submit | tick | wese | pehle jese | usi tarah | aise hi |^ poochho $)/.test(q)) return true;
   var words = q.trim().split(" ").filter(Boolean);
   if(words.length <= 3 && /(^| )(test|quiz|mcqs?)( |$)/.test(q.trim()) &&
@@ -5318,7 +5359,10 @@ function extractQuizTopic(raw){
     .replace(/[^a-z0-9+# ]/g, " ").replace(/\s+/g, " ") + " ";
   t = t.replace(/ (posho|pocho|pucho|pochho|posh) /g, " poochho ")
        .replace(/ msqs /g, " mcqs ").replace(/ msq /g, " mcq ")
-       .replace(/ wase /g, " wese ").replace(/ pale /g, " pehle ");
+       .replace(/ wase /g, " wese ").replace(/ pale /g, " pehle ")
+       .replace(/ (banakar|bnakar|banaakar) /g, " bana kar ")
+       .replace(/ (banado|bnado|banaado) /g, " bana do ")
+       .replace(/ (bna|banaa) /g, " bana ");
   var dropPhrases = ["take my test","take a quiz","give me a quiz","give me a test",
     "test me","quiz me","ek aur test","another test","wese hi poochho","wese poochho",
     "pehle jese","usi tarah poochho","aise hi poochho","phir poochho","aur mcqs",
@@ -5333,7 +5377,10 @@ function extractQuizTopic(raw){
     ki:1,ko:1,poochho:1,do:1,bana:1,banao:1,banaa:1,start:1,karo:1,kar:1,
     please:1,plz:1,mein:1,me:1,hi:1,wese:1,pehle:1,jese:1,usi:1,tarah:1,
     aise:1,sawal:1,questions:1,question:1,take:1,my:1,give:1,another:1,
-    more:1,submit:1,tick:1,kaise:1,kase:1,on:1,about:1};
+    more:1,submit:1,tick:1,kaise:1,kase:1,on:1,about:1,
+    /* language wale alfaaz topic nahi hain: "loops english mein test do" -> "loops" */
+    english:1,urdu:1,roman:1,angrezi:1,angraizi:1,inglish:1,
+    na:1,se:1,in:1,into:1,upar:1,ooper:1,dobara:1,de:1,karna:1};
   var words = t.trim().split(" ").filter(function(w){ return w && !dropWords[w]; });
   var topic = words.join(" ").trim();
   return topic.length >= 3 ? topic : "";
@@ -5462,12 +5509,14 @@ function shuffleQuizOptions(questions){
   });
   return questions;
 }
-function renderQuiz(bubble, questions, raw){
+function renderQuiz(bubble, questions, raw, lang){
   lastQuizRaw = raw;
   questions = shuffleQuizOptions(questions);
   bubble.innerHTML = "";
-  var urduScript = hasUrduScript(raw);
-  var roman = !urduScript && isRomanQuiz(raw);
+  /* lang: "en" / "ur" / "roman" — student ne jo language maangi,
+     heading aur hidayat bhi usi mein (sawal AI prompt se usi mein aate hain) */
+  var urduScript = lang ? lang === "ur" : hasUrduScript(raw);
+  var roman = lang ? lang === "roman" : (!urduScript && isRomanQuiz(raw));
   bubble.appendChild(el("h2",null, urduScript ? "آپ کا ٹیسٹ 📝" : roman ? "Aap ka test 📝" : "Your Test 📝"));
   bubble.appendChild(el("p",null, urduScript
     ? "ہر سوال کا ایک آپشن منتخب کریں، پھر Submit دبائیں۔"
@@ -5646,8 +5695,16 @@ function startQuiz(raw){
   if(busy) return;
   var topic = extractQuizTopic(raw);
   var hasHistory = chatHistory.some(function(m){ return m.role === "assistant"; });
-  var urduScript = hasUrduScript(raw);
-  var roman = !urduScript && isRomanQuiz(raw);
+  /* language follow-up: "English mein bana kar do" — naya topic nahi,
+     wohi aakhri quiz wala topic, sirf language badli hui */
+  var reqLang = quizLanguageRequest(raw);
+  var remake = reqLang || /( bana kar do | bana do | banao | dobara |دوبارہ|بنا کر دو|بنا دو)/.test(quizNorm(raw)) ||
+    /(دوبارہ|بنا کر دو|بنا دو)/.test(String(raw || ""));
+  if(!topic && remake && lastQuizTopic) topic = lastQuizTopic;
+  if(topic) lastQuizTopic = topic;
+  var lang = reqLang || (hasUrduScript(raw) ? "ur" : isRomanQuiz(raw) ? "roman" : "en");
+  var urduScript = lang === "ur";
+  var roman = lang === "roman";
   if(!topic && !hasHistory){
     botReply(function(b){
       renderText(b, urduScript ? "پہلے موضوع سیکھیں" : roman ? "Pehle topic seekhein" : "Learn a topic first",
@@ -5662,7 +5719,7 @@ function startQuiz(raw){
   }
   setBusy(true);
   var bubble = showTyping();
-  var status = el("span","thinking", roman ? " Aap ka test bana raha hoon..." : " Making your test...");
+  var status = el("span","thinking", urduScript ? " آپ کا ٹیسٹ بنا رہا ہوں..." : roman ? " Aap ka test bana raha hoon..." : " Making your test...");
   bubble.appendChild(status);
   var langRule = urduScript
     ? "Write the questions, options and explanations in simple Urdu script."
@@ -5686,14 +5743,14 @@ function startQuiz(raw){
       {temperature: temperature, timeout: 90000, maxTokens: 6000});
   }
   generateQuizQuestions(fetchFn, AI_PROVIDERS, attempts, function(){
-    status.textContent = roman ? " Thoda wait karein, dobara try kar raha hoon..." : " One moment, trying again...";
+    status.textContent = urduScript ? " تھوڑا انتظار کریں، دوبارہ کوشش کر رہا ہوں..." : roman ? " Thoda wait karein, dobara try kar raha hoon..." : " One moment, trying again...";
   }).then(function(questions){
     cleanup();
     setBusy(false);
     if(questions && questions.length){
       var b2 = addBotShell();
       pushHistory("user", raw);
-      renderQuiz(b2, questions.slice(0, 5), raw);
+      renderQuiz(b2, questions.slice(0, 5), raw, lang);
     } else {
       var b3 = addBotShell();
       renderText(b3, urduScript ? "معذرت" : roman ? "Maazrat" : "Sorry",
