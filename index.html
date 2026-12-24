@@ -237,7 +237,6 @@ aside{
 }
 #send:hover{background:var(--accent-ink)}
 #send:disabled{opacity:.45;cursor:default}
-.hint{max-width:820px;margin:9px auto 0;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.5}
 
 /* ---------- Mobile ---------- */
 @media (max-width:820px){
@@ -273,7 +272,6 @@ aside{
   .bubble{padding:14px 15px}
   .input-zone{padding:8px 12px 10px}
   #send{padding:10px 14px}
-  .hint{display:none}
 }
 
 /* ---------- Theme toggle (manual dark/light) ---------- */
@@ -342,6 +340,7 @@ html[data-theme="dark"]{color-scheme:dark;
 .quiz-question{font-weight:800;margin:0 0 10px !important}
 .quiz-opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:7px 0;border:1.5px solid var(--line);border-radius:11px;background:var(--surface);cursor:pointer;font-size:15px;line-height:1.5}
 .quiz-opt input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--accent)}
+.quiz-opt.selected{border-color:var(--accent);background:var(--accent-soft)}
 .quiz-opt.correct{border-color:#16a34a;background:#dcfce7;color:#14532d}
 .quiz-opt.wrong{border-color:#dc2626;background:#fee2e2;color:#7f1d1d}
 html[data-theme="dark"] .quiz-opt.correct{background:#0f2b1d;color:#a7e8c5}
@@ -402,7 +401,6 @@ html[data-theme="dark"] .quiz-opt.wrong{background:#3a1414;color:#fecaca}
           <button class="icon-btn" id="micBtn" type="button" aria-label="Ask by voice" title="Ask by voice">🎤</button>
           <button id="send" type="submit">Send</button>
         </form>
-        <p class="hint"><span id="hintCount">211</span> coding topics are answered instantly. Every other question — studies, general knowledge, advice, or everyday chat — is answered by real AI in the language you ask in (English, Roman Urdu or Urdu). AI answers may take a few seconds.</p>
       </div>
     </main>
   </div>
@@ -4384,31 +4382,138 @@ function recordBot(bubble, text){
   }).catch(function(){});
 })();
 
-/* Voice input */
+/* Voice input — continuous, appends to existing text, auto-restarts on pauses.
+   The mic button toggles the user's INTENT (wantListening); Chrome ends
+   recognition sessions on its own after pauses, so onend restarts it while
+   intent is on. Text already in the box is never erased: final transcripts
+   are appended to baseText, interim words are shown after it. */
 (function(){
   var btn = document.getElementById("micBtn");
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!SR){ btn.style.display = "none"; return; }
-  var rec = null, listening = false;
-  btn.addEventListener("click", function(){
-    if(listening){ try{ rec.stop(); }catch(e){} return; }
+  var rec = null;
+  var wantListening = false;   /* user intent, toggled by the mic button */
+  var running = false;         /* a recognition session is actually active */
+  var baseText = "";           /* committed text (typed + final transcripts) */
+  var interimText = "";        /* not-yet-final words of the current session */
+  var lastRendered = "";       /* what we last put in the box */
+  var sessionFinals = 0;       /* final results already committed this session */
+  var restartTimer = null;
+  var restartDelay = 300;
+  var lang = "ur-PK";
+
+  function joinText(a, b){
+    a = String(a || ""); b = String(b || "").trim();
+    if(!b) return a;
+    if(!a) return b;
+    return /\s$/.test(a) ? a + b : a + " " + b;
+  }
+  function render(){
+    lastRendered = joinText(baseText, interimText);
+    input.value = lastRendered;
+    input.dispatchEvent(new Event("input"));
+  }
+  function setIntent(on){
+    wantListening = on;
+    btn.classList.toggle("listening", on);
+    btn.title = on ? "Stop voice" : "Ask by voice";
+    btn.setAttribute("aria-label", on ? "Stop voice" : "Ask by voice");
+  }
+  function scheduleRestart(){
+    if(!wantListening || running || restartTimer) return;
+    restartTimer = setTimeout(function(){
+      restartTimer = null;
+      startSession();
+    }, restartDelay);
+    restartDelay = Math.min(restartDelay * 2, 2000);
+  }
+  function startSession(){
+    if(!wantListening || running) return;
     rec = new SR();
-    rec.lang = "ur-PK";
+    rec.lang = lang;
+    rec.continuous = true;
     rec.interimResults = true;
+    sessionFinals = 0;
     rec.onresult = function(ev){
-      var txt = "";
-      for(var i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
-      input.value = txt;
-      input.dispatchEvent(new Event("input"));
+      restartDelay = 300;
+      /* Box was cleared from outside (message sent / new chat) while the
+         mic stayed on: start fresh instead of restoring the old text. */
+      if(lastRendered && input.value === ""){ baseText = ""; interimText = ""; }
+      var interim = "";
+      for(var i = 0; i < ev.results.length; i++){
+        var r = ev.results[i];
+        if(r.isFinal){
+          if(i >= sessionFinals){
+            baseText = joinText(baseText, r[0].transcript);
+            sessionFinals = i + 1;
+          }
+        } else {
+          interim += r[0].transcript;
+        }
+      }
+      interimText = interim;
+      render();
     };
     rec.onerror = function(ev){
-      if(ev.error === "language-not-supported" || ev.error === "service-not-allowed"){
-        try{ rec.lang = "en-US"; rec.start(); return; }catch(e){}
+      if(ev.error === "not-allowed" || ev.error === "service-not-allowed"){
+        /* Mic permission denied: stop intent, do not keep retrying. */
+        setIntent(false);
+        if(restartTimer){ clearTimeout(restartTimer); restartTimer = null; }
+        return;
       }
-      listening = false; btn.classList.remove("listening");
+      if(ev.error === "language-not-supported" && lang !== "en-US"){
+        lang = "en-US";
+      }
+      /* no-speech / network / aborted etc.: onend fires next and the
+         restart there keeps the mic alive while intent is on. */
     };
-    rec.onend = function(){ listening = false; btn.classList.remove("listening"); input.focus(); };
-    try{ rec.start(); listening = true; btn.classList.add("listening"); }catch(e){}
+    rec.onend = function(){
+      running = false;
+      if(wantListening){ scheduleRestart(); }
+      else { input.focus(); }
+    };
+    try{
+      rec.start();
+      running = true;
+    }catch(e){
+      running = false;
+      scheduleRestart();
+    }
+  }
+  /* Manual typing while the mic is on must not be wiped by the next
+     transcript: adopt whatever the user left in the box as the new base
+     (minus the interim words we were showing). Our own renders dispatch
+     untrusted events, so they don't trigger this. */
+  input.addEventListener("input", function(ev){
+    if(!wantListening || !ev.isTrusted) return;
+    var v = input.value;
+    var interim = String(interimText || "").trim();
+    if(interim && v.slice(-interim.length) === interim){
+      v = v.slice(0, v.length - interim.length).replace(/\s+$/, "");
+    }
+    baseText = v;
+    interimText = "";
+    lastRendered = input.value;
+  });
+  btn.addEventListener("click", function(){
+    if(wantListening){
+      /* Manual stop: keep everything in the box, interim words included. */
+      setIntent(false);
+      if(restartTimer){ clearTimeout(restartTimer); restartTimer = null; }
+      baseText = input.value;
+      interimText = "";
+      lastRendered = input.value;
+      if(rec){ try{ rec.stop(); }catch(e){} }
+      input.focus();
+      return;
+    }
+    /* Manual start: whatever is already typed stays; speech appends. */
+    baseText = input.value;
+    interimText = "";
+    lastRendered = input.value;
+    restartDelay = 300;
+    setIntent(true);
+    startSession();
   });
 })();
 
@@ -5152,14 +5257,26 @@ function askAI(raw){
    Student pehle topic seekhta hai, phir kehta hai "ab test lo" —
    MCQs usi aakhri topic par bante hain, options par tick lagta hai,
    Submit ke baad score aur har jawab ki wajah milti hai. */
+var lastQuizRaw = null; /* aakhri quiz request — follow-up "wese hi poochho" isi par banta hai */
 function isQuizRequest(raw){
   if(hasUrduScript(raw))
-    return /(ٹیسٹ لو|میرا ٹیسٹ|کوئز|ایم سی کیو|سوال پوچھو|ٹیسٹ شروع)/.test(raw);
+    return /(ٹیسٹ لو|میرا ٹیسٹ|کوئز|ایم سی کیو|سوال پوچھو|ٹیسٹ شروع|ایک اور ٹیسٹ|ویسے ہی پوچھو|اور سوال)/.test(raw);
   var q = norm(raw);
-  var phrases = ["test lo","test le lo","mera test","ab test","phir test","test start","quiz lo","quiz karo","quiz poochho","quiz poocho","quiz start","start quiz","mcqs poochho","mcqs poocho","mcq poochho","mcqs do","mcqs bana","quiz bana","test bana","sawal poochho","sawal poocho","questions poochho","mujh se poochho","mujhse poochho","test me","quiz me","take my test","take a quiz","give me a quiz","give me a test"];
+  /* aam ghalat spellings theek karo: "Posho Msqs", "wase Posho", "Pale Jese" */
+  q = q.replace(/ msqs /g," mcqs ").replace(/ msq /g," mcq ")
+       .replace(/ (posho|pocho|pucho|pochho|pooch|posh) /g," poochho ")
+       .replace(/ wase /g," wese ").replace(/ pale /g," pehle ")
+       .replace(/ ase /g," aise ").replace(/ kase /g," kaise ");
+  var phrases = ["test lo","test le lo","mera test","ab test","phir test","test start","quiz lo","quiz karo","quiz poochho","quiz start","start quiz","mcqs poochho","mcq poochho","mcqs do","mcqs bana","quiz bana","test bana","sawal poochho","questions poochho","mujh se poochho","mujhse poochho","test me","quiz me","take my test","take a quiz","give me a quiz","give me a test","ek aur test","another test","aur mcqs","aur sawal","more mcqs","more questions","phir poochho","wese hi poochho","wese poochho","pehle jese","usi tarah poochho","aise hi poochho"];
   if(phrases.some(function(p){ return q.indexOf(" " + p + " ") !== -1 || q.indexOf(" " + p) !== -1; })) return true;
+  if(/ poochho .* (mcqs?|sawal|test|quiz) /.test(q)) return true;
+  if(/ (mcqs?|sawal) .* poochho /.test(q)) return true;
+  /* quiz ke baad follow-up: "submit kaise karun", "wese hi", sirf "poochho" */
+  if(lastQuizRaw && q.trim().split(" ").filter(Boolean).length <= 8 &&
+     /( submit | tick | wese | pehle jese | usi tarah | aise hi |^ poochho $)/.test(q)) return true;
   var words = q.trim().split(" ").filter(Boolean);
-  if(words.length <= 3 && /(^| )(test|quiz|mcqs?)( |$)/.test(q.trim())) return true;
+  if(words.length <= 3 && /(^| )(test|quiz|mcqs?)( |$)/.test(q.trim()) &&
+     !/(kya|what|meaning|matlab)/.test(q)) return true;
   return false;
 }
 function parseQuizJson(text){
@@ -5206,7 +5323,58 @@ function parseQuizJson(text){
   });
   return out.length >= 3 ? out.slice(0, 5) : null;
 }
+/* AI kabhi JSON ke bajaye plain text MCQs bhej deta hai (Q1... A) B) C) D)).
+   Woh raw text kabhi final quiz nahi banta — yahan se parse karke wohi
+   tick wala UI banta hai. Sahi jawab na mile to correctIndex -1 rehta hai
+   aur caller AI se sirf jawab ke letters poochhta hai. */
+function parseQuizText(text){
+  var t = String(text || "").replace(/\*\*/g, "").replace(/\r/g, "");
+  var headRe = /(?:^|\n)\s*(?:Q\s*)?\d{1,2}\s*[.)]\s*/g, heads = [], m;
+  while((m = headRe.exec(t)) !== null) heads.push({start:m.index, end:headRe.lastIndex});
+  if(heads.length < 3) return null;
+  var out = [];
+  for(var h = 0; h < heads.length && out.length < 5; h++){
+    var chunk = t.slice(heads[h].end, h + 1 < heads.length ? heads[h + 1].start : t.length);
+    var marks = [], optRe = /(?:^|\s)([A-D])\s*[).:]\s+/g, om, want = 0;
+    while((om = optRe.exec(chunk)) !== null){
+      if(om[1].charCodeAt(0) - 65 === want){
+        marks.push({letter:want, start:om.index, end:optRe.lastIndex});
+        want++;
+        if(want === 4) break;
+      }
+    }
+    if(marks.length < 4) continue;
+    var question = chunk.slice(0, marks[0].start).replace(/\s+/g, " ").trim();
+    if(question.length < 4) continue;
+    var correct = -1, explanation = "";
+    var ansM = chunk.match(/(?:correct answer|answer|sahi jawab|jawab)\s*[:\-]?\s*\(?([A-D])\b/i);
+    if(ansM) correct = ansM[1].toUpperCase().charCodeAt(0) - 65;
+    var options = marks.map(function(mk, i){
+      var seg = chunk.slice(mk.end, i + 1 < marks.length ? marks[i + 1].start : chunk.length);
+      seg = seg.split(/(?:correct answer|answer|sahi jawab)\s*[:\-]/i)[0];
+      seg = seg.split(/\n\s*(?:type|apne jawab|jawab likh|submit karein|answers? likh)/i)[0];
+      if(/[*✓✔]/.test(seg) || /\(correct\)/i.test(seg)) correct = i;
+      return seg.replace(/[*✓✔]/g, "").replace(/\(correct\)/gi, "").replace(/\s+/g, " ").trim();
+    });
+    if(options.some(function(o){ return !o; })) continue;
+    out.push({question:question, options:options, correctIndex:correct, explanation:explanation});
+  }
+  return out.length >= 3 ? out : null;
+}
+function shuffleQuizOptions(questions){
+  questions.forEach(function(item){
+    var correctText = item.options[item.correctIndex];
+    for(var i = item.options.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = item.options[i]; item.options[i] = item.options[j]; item.options[j] = t;
+    }
+    item.correctIndex = item.options.indexOf(correctText);
+  });
+  return questions;
+}
 function renderQuiz(bubble, questions, raw){
+  lastQuizRaw = raw;
+  questions = shuffleQuizOptions(questions);
   bubble.innerHTML = "";
   var urduScript = hasUrduScript(raw);
   var roman = !urduScript && isRomanUrdu(raw);
@@ -5225,7 +5393,11 @@ function renderQuiz(bubble, questions, raw){
     item.options.forEach(function(opt, oi){
       var label = el("label","quiz-opt");
       var radio = document.createElement("input");
-      radio.type = "radio"; radio.name = quizId + "-" + qi; radio.value = oi;
+      radio.type = "radio"; radio.name = quizId + "-" + qi; radio.value = oi; radio.checked = false;
+      radio.addEventListener("change", function(){
+        labels.forEach(function(l){ l.classList.remove("selected"); });
+        if(radio.checked) label.classList.add("selected");
+      });
       label.appendChild(radio);
       label.appendChild(el("span",null, "ABCD"[oi] + ") " + opt));
       block.appendChild(label);
@@ -5239,7 +5411,9 @@ function renderQuiz(bubble, questions, raw){
   bubble.appendChild(submit);
   bubble.appendChild(note);
   scrollDown();
+  var submitted = false;
   submit.addEventListener("click", function(){
+    if(submitted) return;
     var chosen = blocks.map(function(b){
       var checked = b.block.querySelector("input[type=radio]:checked");
       return checked ? Number(checked.value) : -1;
@@ -5251,6 +5425,7 @@ function renderQuiz(bubble, questions, raw){
       return;
     }
     note.textContent = "";
+    submitted = true;
     submit.disabled = true;
     var score = 0;
     blocks.forEach(function(b, qi){
@@ -5327,7 +5502,7 @@ function startQuiz(raw){
       "\n\nMake a test of exactly 5 MCQs about the LAST topic taught in this conversation. " + langRule +
       " Each question must have exactly 4 options, only one correct. Keep questions short and suitable for a beginner student. " +
       "Reply with ONLY a JSON array in this exact shape: [{\"question\":\"...\",\"options\":[\"...\",\"...\",\"...\",\"...\"],\"correctIndex\":0,\"explanation\":\"one short line why\"}] " +
-      "correctIndex is the index (0-3) of the correct option. Do not add any text before or after the JSON."}
+      "correctIndex is the index (0-3) of the correct option. Vary the position of the correct option across questions - do NOT always put it first. This is a fresh test: numbering restarts at 1, never continue numbering from earlier questions. Do not add any text before or after the JSON."}
   ];
   function cleanup(){
     var row = bubble.parentNode;
@@ -5345,29 +5520,58 @@ function startQuiz(raw){
           : "I could not make the test just now. Please try again in a minute by saying \"take my test\"."],
       quickChips());
   }
-  function attempt(providersLeft, retriesLeft){
-    if(!providersLeft.length){
-      if(retriesLeft > 0){ attempt(AI_PROVIDERS.slice(), retriesLeft - 1); return; }
-      failQuiz(); return;
-    }
-    fetchProvider(providersLeft[0], messages, function(){}).then(function(full){
+  function succeedQuiz(questions){
+    cleanup();
+    setBusy(false);
+    var b2 = addBotShell();
+    pushHistory("user", raw);
+    renderQuiz(b2, questions.slice(0, 5), raw);
+  }
+  function retryOrFail(retriesLeft){
+    if(retriesLeft > 0){
+      var stricter = messages.concat([{role:"user", content:
+        "Your previous reply was not valid JSON. Reply with ONLY the JSON array of exactly 5 MCQs, starting with [ and ending with ]. No numbering, no plain-text questions, no A) B) C) D) list, no other text."}]);
+      attempt(AI_PROVIDERS.slice(), retriesLeft - 1, stricter);
+    } else failQuiz();
+  }
+  /* plain-text MCQs parse ho gaye magar sahi jawab maloom nahi:
+     AI se sirf jawab ke letters poochho, raw text kabhi mat dikhao */
+  function askAnswers(questions, providersLeft, retriesLeft){
+    if(!providersLeft.length){ retryOrFail(retriesLeft); return; }
+    var list = questions.map(function(item, i){
+      return (i + 1) + ". " + item.question + "\n" +
+        item.options.map(function(o, oi){ return "ABCD"[oi] + ") " + o; }).join("\n");
+    }).join("\n\n");
+    var msgs = [
+      {role:"system", content:"You answer MCQs. You reply with ONLY a JSON array of letters, no other text."},
+      {role:"user", content:"For each MCQ below, give the letter (A, B, C or D) of the correct option. Reply with ONLY a JSON array of exactly " +
+        questions.length + " letters, like [\"B\",\"A\",\"C\",\"D\",\"A\"].\n\n" + list}
+    ];
+    fetchProvider(providersLeft[0], msgs, function(){}).then(function(full){
+      var letters = String(full || "").toUpperCase().match(/[A-D]/g);
+      if(letters && letters.length >= questions.length){
+        questions.forEach(function(item, i){ item.correctIndex = letters[i].charCodeAt(0) - 65; });
+        succeedQuiz(questions);
+      } else askAnswers(questions, providersLeft.slice(1), retriesLeft);
+    }, function(){ askAnswers(questions, providersLeft.slice(1), retriesLeft); });
+  }
+  function attempt(providersLeft, retriesLeft, msgs){
+    if(!providersLeft.length){ retryOrFail(retriesLeft); return; }
+    fetchProvider(providersLeft[0], msgs, function(){}).then(function(full){
       var questions = parseQuizJson(full);
-      if(questions){
-        cleanup();
-        setBusy(false);
-        var b2 = addBotShell();
-        pushHistory("user", raw);
-        renderQuiz(b2, questions, raw);
-      } else if(retriesLeft > 0){
-        attempt(AI_PROVIDERS.slice(), retriesLeft - 1);
-      } else {
-        failQuiz();
+      if(questions){ succeedQuiz(questions); return; }
+      var textQs = parseQuizText(full);
+      if(textQs){
+        if(textQs.every(function(item){ return item.correctIndex >= 0; })) succeedQuiz(textQs);
+        else askAnswers(textQs, AI_PROVIDERS.slice(), retriesLeft);
+        return;
       }
+      retryOrFail(retriesLeft);
     }, function(){
-      attempt(providersLeft.slice(1), retriesLeft);
+      attempt(providersLeft.slice(1), retriesLeft, msgs);
     });
   }
-  attempt(AI_PROVIDERS.slice(), 1);
+  attempt(AI_PROVIDERS.slice(), 1, messages);
 }
 
 /* ---------- Matching ---------- */
@@ -5809,7 +6013,6 @@ input.addEventListener("input", function(){
   input.style.height = Math.min(input.scrollHeight, 120) + "px";
 });
 
-document.getElementById("hintCount").textContent = KB.length;
 buildLangUI();
 syncLangUI();
 if(savedMsgs.length){
