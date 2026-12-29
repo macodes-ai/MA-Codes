@@ -561,7 +561,7 @@ header{
           <button class="icon-btn" id="micBtn" type="button" aria-label="Ask by voice" title="Ask by voice"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>
           <button id="send" type="submit" aria-label="Send" title="Send"><span>Send</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg></button>
         </form>
-        <div class="save-notice">Your name and questions may be saved to improve MA Codes</div>
+        <div class="save-notice">Your name, questions and answers may be saved to improve MA Codes</div>
       </div>
     </main>
   </div>
@@ -593,7 +593,7 @@ header{
 <div class="install-overlay" id="nameOverlay" role="dialog" aria-modal="true" aria-labelledby="nameTitle">
   <div class="install-card">
     <h2 id="nameTitle">Welcome to <span>MA Codes</span></h2>
-    <p>Please enter your name to start. Your name and questions may be saved to improve MA Codes.</p>
+    <p>Please enter your name to start. Your name, questions and answers may be saved to improve MA Codes.</p>
     <form id="nameForm">
       <label for="nameInput" style="position:absolute;left:-9999px">Your name</label>
       <input class="name-input" id="nameInput" type="text" placeholder="Your name" autocomplete="name" maxlength="60" required>
@@ -4330,15 +4330,26 @@ function setBusy(v){ busy = v; sendBtn.disabled = v; }
 
 /* ================= New features (2026-12-22) ================= */
 var restoring = false;
-/* Name entry + question saving (Google Form, fire-and-forget) */
+/* Name entry + question/answer saving (Google Form, fire-and-forget).
+   Sawal pehle pending rakha jata hai; jawab tayyar hone par naam +
+   sawal + jawab + time ek hi dafa bheja jata hai — question-only
+   wali duplicate entry nahi banti. */
 var userName = "";
 try{ userName = localStorage.getItem("macodes-name") || ""; }catch(e){}
-function logQuestion(text){
+var pendingLogQuestion = "";
+function queueQuestion(text){
   if(restoring || !text) return;
+  pendingLogQuestion = String(text);
+}
+function logQA(answer){
+  if(restoring || !pendingLogQuestion || !answer) return;
+  var question = pendingLogQuestion;
+  pendingLogQuestion = "";
   try{
     var body = new URLSearchParams();
     body.append("entry.2108849724", userName || "Guest");
-    body.append("entry.2013909672", String(text).slice(0, 1000));
+    body.append("entry.2013909672", question.slice(0, 1000));
+    body.append("entry.542349295", String(answer).slice(0, 8000));
     body.append("entry.210804016", new Date().toLocaleString());
     fetch("https://docs.google.com/forms/d/e/1FAIpQLSfUy0Y-LCb8y88jYLThRsh9BnwIiMbD8FA_WtMCJBIqFdWRqw/formResponse",
       {method:"POST", mode:"no-cors", body:body}).catch(function(){});
@@ -4571,6 +4582,7 @@ function addCopyBtn(bubble, text){
 function recordBot(bubble, text){
   recordMsg("b", text);
   addCopyBtn(bubble, text);
+  logQA(text);
 }
 
 /* Theme toggle */
@@ -4836,7 +4848,7 @@ function addUserMedia(media, text){
   row.appendChild(bubble);
   chatEl.appendChild(row); scrollDown();
   recordMsg("u", (media.kind === "image" ? "[Photo] " : media.kind === "video" ? "[Video] " : "[" + media.name + "] ") + text);
-  logQuestion((media.kind === "image" ? "[Photo] " : media.kind === "video" ? "[Video] " : "[" + media.name + "] ") + text);
+  queueQuestion((media.kind === "image" ? "[Photo] " : media.kind === "video" ? "[Video] " : "[" + media.name + "] ") + text);
 }
 
 /* Photo OCR — photo ka text browser mein hi parha jata hai (Tesseract.js),
@@ -5088,7 +5100,7 @@ function scrollDown(){ chatEl.scrollTop = chatEl.scrollHeight; }
 
 function addUser(text){
   recordMsg("u", text);
-  logQuestion(text);
+  queueQuestion(text);
   var row = el("div","msg-row user");
   row.appendChild(el("div","avatar","You"));
   row.appendChild(el("div","bubble",text));
@@ -5478,9 +5490,11 @@ function askAI(raw){
   function fail(){
     clearTimeout(slowTimer);
     body.innerHTML = "";
-    body.appendChild(el("p",null, sawLimit
+    var failText = sawLimit
       ? "Sorry, the free AI limit has been reached for now. Please try again in a minute — meanwhile, the built-in topics still answer instantly."
-      : "Sorry, I could not reach the AI. Please check your internet connection and try again — meanwhile, the built-in topics still answer instantly."));
+      : "Sorry, I could not reach the AI. Please check your internet connection and try again — meanwhile, the built-in topics still answer instantly.";
+    body.appendChild(el("p",null, failText));
+    logQA(failText);
     var wrap = el("div","related");
     var retry = el("button","chip","Try again"); retry.type = "button";
     retry.addEventListener("click", function(){
@@ -5782,6 +5796,12 @@ function renderQuiz(bubble, questions, raw, lang){
   var submit = el("button","quiz-submit","Submit"); submit.type = "button";
   bubble.appendChild(submit);
   bubble.appendChild(note);
+  logQA("Quiz:\n" + questions.map(function(item, qi){
+    return (qi + 1) + ". " + item.question + "\n" +
+      item.options.map(function(opt, oi){ return "ABCD"[oi] + ") " + opt; }).join("\n") +
+      "\nCorrect answer: " + "ABCD"[item.correctIndex] + ") " + item.options[item.correctIndex] +
+      (item.explanation ? "\nExplanation: " + item.explanation : "");
+  }).join("\n\n"));
   scrollDown();
   var submitted = false;
   submit.addEventListener("click", function(){
