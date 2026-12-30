@@ -548,6 +548,14 @@ header{
   .compiler-run-top{padding:9px 14px}
   .compiler-code{min-height:260px}
 }
+/* ---------- Mobile zoom-on-typing fix (2026-12-30) ----------
+   iOS Safari auto-zooms the page when a focused text field's font-size
+   is below 16px, forcing the user to zoom back out. Keep every editable
+   field at 16px on mobile: chat input, name box, topic search, and the
+   compiler code/input/language controls. Non-touch desktop sizes unchanged. */
+@media (max-width:820px),(pointer:coarse){
+  input,textarea,select,#q,.name-input,.topic-search,.run-code,.run-input,.compiler-lang{font-size:16px}
+}
 </style>
 </head>
 <body>
