@@ -179,10 +179,6 @@ aside{
   cursor:pointer;-webkit-tap-highlight-color:transparent;
 }
 .copy-btn:hover{background:#1a3350}
-.run-btn{min-height:42px;border:1.5px solid #1f7a4d;background:#16a34a;color:#fff;border-radius:10px;padding:8px 16px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.run-btn:hover{background:#15803d}
-.run-panel{padding:12px;background:var(--code-bg);border-top:1px solid var(--line)}
-.run-panel label{display:block;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#9fc0dd;margin:2px 0 6px}
 .run-code,.run-input{width:100%;box-sizing:border-box;background:#0a1626;color:#dbe7f4;border:1px solid #33506f;border-radius:10px;padding:11px 12px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px;line-height:1.55;resize:vertical}
 .run-code{min-height:150px}
 .run-input{min-height:52px;margin-bottom:10px}
@@ -518,6 +514,40 @@ header{
   .bubble.has-top-copy{padding-right:14px}
   .codebox,.md-table,.quiz-q{max-width:100%;min-width:0}
 }
+
+/* ---------- MA Codes Compiler screen (2026-12-30) ---------- */
+.compiler-btn{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:38px;border:1.5px solid #1f7a4d;background:#16a34a;color:#fff;border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:800;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.compiler-btn:hover{background:#15803d}
+.compiler-btn .ic{width:16px;height:16px}
+.topics-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px}
+.topics-head .side-label{margin:0}
+.topics-head .compiler-btn{min-height:34px;padding:6px 12px;font-size:12.5px}
+.compiler-overlay{position:fixed;inset:0;z-index:70;display:none;background:var(--bg);color:var(--ink)}
+.compiler-overlay.open{display:flex;flex-direction:column}
+.compiler-top{flex:none;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-right,0px)) 12px calc(14px + env(safe-area-inset-left,0px));background:linear-gradient(120deg,var(--navy) 0%,var(--navy2) 70%);color:#fff;border-bottom:1px solid var(--line)}
+.compiler-title{flex:1;min-width:0;font-size:18px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.compiler-title span{color:#4ade9e}
+.compiler-close{flex:none;width:40px;height:40px;border:1px solid #33506f;background:transparent;color:#dbe7f4;border-radius:11px;display:grid;place-items:center;cursor:pointer}
+.compiler-close:hover{background:#1a3350}
+.compiler-close .ic{width:19px;height:19px}
+.compiler-run-top{flex:none;min-height:42px;border:1.5px solid #1f7a4d;background:#16a34a;color:#fff;border-radius:11px;padding:9px 20px;font-size:14.5px;font-weight:800;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.compiler-run-top:hover{background:#15803d}
+.compiler-run-top:disabled{opacity:.6;cursor:wait}
+.compiler-body{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:980px;margin:0 auto;padding:14px 14px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
+.compiler-body label{display:block;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:10px 2px 6px}
+.compiler-body label:first-child{margin-top:0}
+.compiler-lang{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--ink);padding:10px 13px;font-size:15px;font-weight:700;font-family:inherit;outline:none}
+.compiler-lang:focus{border-color:var(--accent)}
+.compiler-code{flex:1;min-height:300px}
+.compiler-input{min-height:56px;margin-bottom:0}
+.compiler-out{margin-top:14px}
+@media (max-width:820px){
+  .mobile-bar .compiler-btn{margin-left:auto}
+  .mobile-bar #topicsToggle{margin-left:0}
+  .compiler-title{font-size:16px}
+  .compiler-run-top{padding:9px 14px}
+  .compiler-code{min-height:260px}
+}
 </style>
 </head>
 <body>
@@ -538,6 +568,7 @@ header{
     <aside id="sidebar">
       <div class="mobile-bar">
         <span class="mobile-lang-label" id="mobileLangLabel">Language</span>
+        <button class="compiler-btn compiler-open" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.5 4-3 16"/></svg><span>Compiler</span></button>
         <button id="topicsToggle" type="button" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Topics</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></button>
         <div class="langs-mini" id="langsMini" role="group" aria-labelledby="mobileLangLabel"></div>
         <button class="install-btn install-mobile" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>Install App</button>
@@ -548,7 +579,7 @@ header{
           <span class="lang-hint">Select a language first</span>
         </div>
         <div class="langs" id="langs" role="group" aria-labelledby="langLabel"></div>
-        <p class="side-label" id="topicsLabel">Topics</p>
+        <div class="topics-head"><p class="side-label" id="topicsLabel">Topics</p><button class="compiler-btn compiler-open" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.5 4-3 16"/></svg><span>Compiler</span></button></div>
         <label for="topicSearch" style="position:absolute;left:-9999px">Search topics</label>
         <div class="search-wrap"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input class="topic-search" id="topicSearch" type="search" placeholder="Search all topics… e.g. sort, loop" autocomplete="off"></div>
         <div class="topics" id="topics"></div>
@@ -611,6 +642,32 @@ header{
       <p style="font-size:12px;opacity:.65;margin:10px 0 0;text-align:center">Your name, questions and answers may be saved to improve MA Codes.</p>
       <button class="install-close" type="submit">Start Chatting</button>
     </form>
+  </div>
+</div>
+
+
+<div class="compiler-overlay" id="compilerOverlay" role="dialog" aria-modal="true" aria-labelledby="compilerTitle">
+  <div class="compiler-top">
+    <button class="compiler-close" id="compilerClose" type="button" aria-label="Close compiler"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="compiler-title" id="compilerTitle">MA <span>Codes</span> Compiler</div>
+    <button class="compiler-run-top" id="compilerRun" type="button">&#9654; Run</button>
+  </div>
+  <div class="compiler-body">
+    <label for="compilerLang">Language</label>
+    <select class="compiler-lang" id="compilerLang">
+      <option value="cpp" selected>C++</option>
+      <option value="py">Python</option>
+      <option value="java">Java</option>
+      <option value="js">JavaScript</option>
+    </select>
+    <label for="compilerCode">Your code</label>
+    <textarea class="run-code compiler-code" id="compilerCode" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+    <label for="compilerInput">Input (agar program input maangta hai)</label>
+    <textarea class="run-input compiler-input" id="compilerInput" placeholder="e.g. 5 9" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+    <div class="run-out compiler-out" id="compilerOut" style="display:none">
+      <div class="out-label">Output</div>
+      <pre id="compilerOutPre"></pre>
+    </div>
   </div>
 </div>
 
@@ -5151,7 +5208,7 @@ function relatedChips(bubble, entry){
 }
 
 
-/* ===== Run button: editable code + input + output =====
+/* ===== Compiler execution: code + input + output =====
    C++/Python/Java Compiler Explorer (godbolt.org) par chalte hain,
    JavaScript browser ke andar sandboxed iframe mein. Koi key nahi. */
 function runLangOf(lang, code){
@@ -5235,43 +5292,74 @@ function executeCode(kind, code, stdin){
     throw e;
   });
 }
-function addRunButton(box, head, lang, code){
-  var kind = runLangOf(lang, code);
-  if(!kind) return;
-  var btn = el("button","run-btn","\u25B6 Run"); btn.type = "button";
-  btn.addEventListener("click", function(){
-    var old = box.querySelector(".run-panel");
-    if(old){ old.parentNode.removeChild(old); return; }
-    var panel = el("div","run-panel");
-    panel.appendChild(el("label",null,"Your code (edit kar sakte hain)"));
-    var codeTa = el("textarea","run-code"); codeTa.value = code; codeTa.spellcheck = false;
-    panel.appendChild(codeTa);
-    panel.appendChild(el("label",null,"Input (agar program input maangta hai)"));
-    var inTa = el("textarea","run-input"); inTa.placeholder = "e.g. 5 9"; inTa.spellcheck = false;
-    panel.appendChild(inTa);
-    var go = el("button","run-go","\u25B6 Run"); go.type = "button";
-    panel.appendChild(go);
-    var out = el("div","run-out"); out.style.display = "none";
-    out.appendChild(el("div","out-label","Output"));
-    var opre = el("pre"); out.appendChild(opre);
-    panel.appendChild(out);
-    box.appendChild(panel);
-    go.addEventListener("click", function(){
-      go.disabled = true; go.textContent = "Running...";
-      out.style.display = "block"; out.className = "run-out"; opre.textContent = "Running...";
-      executeCode(kind, codeTa.value, inTa.value).then(function(res){
-        out.className = "run-out" + (res.ok ? "" : " err");
-        opre.textContent = res.text;
-      }).catch(function(){
-        out.className = "run-out err";
-        opre.textContent = "Program run nahi ho saka. Internet check karke dobara try karein.";
-      }).then(function(){ go.disabled = false; go.innerHTML = "\u25B6 Run"; scrollDown(); });
-    });
-    scrollDown();
-  });
-  head.appendChild(btn);
-}
 
+/* ===== MA Codes Compiler screen ===== */
+var COMPILER_TEMPLATES = {
+  cpp: "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a, b;\n    cin >> a >> b;\n    cout << \"Sum = \" << a + b;\n    return 0;\n}",
+  py: "a, b = map(int, input().split())\nprint(\"Sum =\", a + b)",
+  java: "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int a = sc.nextInt();\n        int b = sc.nextInt();\n        System.out.println(\"Sum = \" + (a + b));\n    }\n}",
+  js: "var a = Number(prompt());\nvar b = Number(prompt());\nconsole.log(\"Sum = \" + (a + b));"
+};
+var compilerState = {lang:"cpp", code:{cpp:"", py:"", java:"", js:""}, input:"5 9"};
+function initCompiler(){
+  var overlay = document.getElementById("compilerOverlay");
+  var langSel = document.getElementById("compilerLang");
+  var codeTa = document.getElementById("compilerCode");
+  var inTa = document.getElementById("compilerInput");
+  var runBtn = document.getElementById("compilerRun");
+  var out = document.getElementById("compilerOut");
+  var opre = document.getElementById("compilerOutPre");
+  if(!overlay || !langSel || !codeTa || !inTa || !runBtn) return;
+  codeTa.value = COMPILER_TEMPLATES.cpp;
+  inTa.value = compilerState.input;
+  function openCompiler(){
+    overlay.classList.add("open");
+    setTimeout(function(){ codeTa.focus(); }, 50);
+  }
+  function closeCompiler(){
+    compilerState.code[compilerState.lang] = codeTa.value;
+    compilerState.input = inTa.value;
+    overlay.classList.remove("open");
+  }
+  var openers = document.querySelectorAll(".compiler-open");
+  for(var i=0;i<openers.length;i++) openers[i].addEventListener("click", openCompiler);
+  document.getElementById("compilerClose").addEventListener("click", closeCompiler);
+  document.addEventListener("keydown", function(ev){
+    if(ev.key === "Escape" && overlay.classList.contains("open")) closeCompiler();
+  });
+  langSel.addEventListener("change", function(){
+    compilerState.code[compilerState.lang] = codeTa.value;
+    compilerState.lang = langSel.value;
+    codeTa.value = compilerState.code[compilerState.lang] || COMPILER_TEMPLATES[compilerState.lang];
+    codeTa.focus();
+  });
+  codeTa.addEventListener("keydown", function(ev){
+    if(ev.key === "Tab"){
+      ev.preventDefault();
+      var st = codeTa.selectionStart, en = codeTa.selectionEnd;
+      codeTa.value = codeTa.value.slice(0, st) + "    " + codeTa.value.slice(en);
+      codeTa.selectionStart = codeTa.selectionEnd = st + 4;
+    }
+    if((ev.ctrlKey || ev.metaKey) && ev.key === "Enter"){ ev.preventDefault(); runBtn.click(); }
+  });
+  runBtn.addEventListener("click", function(){
+    compilerState.code[compilerState.lang] = codeTa.value;
+    compilerState.input = inTa.value;
+    runBtn.disabled = true; runBtn.textContent = "Running...";
+    out.style.display = "block"; out.className = "run-out compiler-out"; opre.textContent = "Running...";
+    executeCode(compilerState.lang, codeTa.value, inTa.value).then(function(res){
+      out.className = "run-out compiler-out" + (res.ok ? "" : " err");
+      opre.textContent = res.text;
+    }).catch(function(){
+      out.className = "run-out compiler-out err";
+      opre.textContent = "Program run nahi ho saka. Internet check karke dobara try karein.";
+    }).then(function(){
+      runBtn.disabled = false; runBtn.innerHTML = "\u25B6 Run";
+      out.scrollIntoView({block:"nearest"});
+    });
+  });
+}
+initCompiler();
 function renderEntry(bubble, entry){
   bubble.innerHTML = "";
   var h = el("h2");
@@ -5301,7 +5389,6 @@ function renderEntry(bubble, entry){
     }
   });
   head.appendChild(copy);
-  addRunButton(codebox, head, entry.lang, entry.code);
   codebox.appendChild(head);
   var pre = el("pre"); pre.textContent = entry.code;
   codebox.appendChild(pre);
@@ -5413,7 +5500,6 @@ function codeBlock(lang, code){
     }
   });
   head.appendChild(copy);
-  addRunButton(box, head, lang, code);
   box.appendChild(head);
   var pre = el("pre"); pre.textContent = code;
   box.appendChild(pre);
